@@ -1,5 +1,10 @@
 {
     "require": {
         "twig/twig": "^3.27.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "helpers\\": ["helpers/"]
+        }
     }
 }
