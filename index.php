@@ -10,3 +10,8 @@ $twig = new Environment($loader, [
     'debug' => true,
 ]);
 $twig->addExtension(new DebugExtension());
+
+echo $twig->render('home.twig', [
+    'username' => 'Trilord',
+    'title' => 'MagicTheGathering'
+]);

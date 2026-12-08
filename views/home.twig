@@ -1,0 +1,10 @@
+{% extends "base.twig" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block maincontent %}
+    <h1>Collection of {{ username }}</h1>
+    <pre>
+        {{ dump(username) }}
+    </pre>
+{% endblock %}
