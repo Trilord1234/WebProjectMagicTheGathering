@@ -22,6 +22,8 @@ class RouteAddCard extends Route
 
     public function post(array $params = []): void
     {
-        // Le traitement du formulaire sera fait dans la partie CRUD.
+        // L'enregistrement en base sera fait dans la partie CRUD.
+        // Pour l'instant, on réaffiche simplement le formulaire.
+        $this->controller->displayAddCard();
     }
 }
