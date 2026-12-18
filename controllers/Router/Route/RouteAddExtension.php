@@ -20,8 +20,10 @@ class RouteAddExtension extends Route
         $this->controller->displayAddExtension();
     }
 
-    public function post(array $params = []): void
+        public function post(array $params = []): void
     {
-        // Le traitement du formulaire sera fait dans la partie CRUD.
+        // L'enregistrement en base sera fait dans la partie extension.
+        // Pour l'instant, on réaffiche simplement le formulaire.
+        $this->controller->displayAddExtension();
     }
 }

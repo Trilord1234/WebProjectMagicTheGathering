@@ -393,3 +393,13 @@ main#contenu h1 {
 .card-form button:hover {
     background: #4d381b;
 }
+
+.form-help {
+    margin: 4px 0 0;
+    font-size: 0.9em;
+    color: #cdbf9f;
+}
+
+.form-help a {
+    color: #f1d98a;
+}

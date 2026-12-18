@@ -4,4 +4,18 @@
 
 {% block maincontent %}
     <h1>Ajouter une extension</h1>
+    <form class="card-form" method="post" action="index.php?action=add-card-extension">
+        <label for="ext-name">Nom complet de l'extension</label>
+        <input type="text" id="ext-name" name="name" required>
+
+        <label for="ext-code">Code de l'extension (ex. KHM)</label>
+        <input type="text" id="ext-code" name="code" maxlength="10" required>
+
+        <p class="form-help">
+            Les icônes des extensions se trouvent sur
+            <a href="https://keyrune.andrewgioia.com/" target="_blank" rel="noopener">Keyrune</a>.
+        </p>
+
+        <button type="submit">Enregistrer</button>
+    </form>
 {% endblock %}
