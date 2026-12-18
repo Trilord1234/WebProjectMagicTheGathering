@@ -5,7 +5,11 @@
     "autoload": {
         "psr-4": {
             "helpers\\": ["helpers/"],
-            "controllers\\": ["controllers/"]
+            "controllers\\": ["controllers/"],
+            "config\\": ["config/"],
+            "models\\": ["models/"],
+            "exceptions\\": ["exceptions/"],
+            "services\\": ["services/"]
         }
     },
     "require-dev": {
