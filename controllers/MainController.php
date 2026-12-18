@@ -16,12 +16,13 @@ class MainController
         $this->cardService = new CardService();
     }
 
-    public function index(): void
+    public function index(?string $message = null): void
     {
         echo $this->templates->render('home.twig', [
             'username' => 'Trilord',
             'title' => 'MagicTheGathering',
             'cards' => $this->cardService->getAll(),
+            'message' => $message,
         ]);
     }
     

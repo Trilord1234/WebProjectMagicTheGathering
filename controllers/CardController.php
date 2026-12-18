@@ -16,10 +16,11 @@ class CardController
     /**
      * Affiche le formulaire d'ajout d'une carte.
      */
-    public function displayAddCard(): void
+    public function displayAddCard(?string $id = null): void
     {
         echo $this->templates->render('add-card.twig', [
-            'title' => 'Ajouter une carte',
+            'title' => $id === null ? 'Ajouter une carte' : 'Modifier une carte',
+            'cardId' => $id,
         ]);
     }
     

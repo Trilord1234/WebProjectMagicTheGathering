@@ -2,6 +2,8 @@
 
 namespace controllers\Router;
 
+use controllers\Router\Route\RouteDelCard;
+use controllers\Router\Route\RouteEditCard;
 use controllers\Router\Route\RouteAddExtension;
 use controllers\Router\Route\RouteLogin;
 use controllers\Router\Route\RouteLogs;
@@ -47,6 +49,8 @@ class Router
         $this->routeList = [
             '' => new RouteIndex('', $this->ctrlList['main']),
             'add-card' => new RouteAddCard('add-card', $this->ctrlList['card']),
+            'edit-card' => new RouteEditCard('edit-card', $this->ctrlList['card']),
+            'del-card' => new RouteDelCard('del-card', $this->ctrlList['main']),
             'add-card-extension' => new RouteAddExtension('add-card-extension', $this->ctrlList['card']),
             'logs' => new RouteLogs('logs', $this->ctrlList['main']),
             'login' => new RouteLogin('login', $this->ctrlList['main']),

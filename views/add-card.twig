@@ -1,7 +1,10 @@
 {% extends "base.twig" %}
 
-{% block title %}Ajouter une carte{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block maincontent %}
-    <h1>Ajouter une carte</h1>
+    <h1>{{ title }}</h1>
+    {% if cardId is not null %}
+        <p class="card-id">Carte : {{ cardId }}</p>
+    {% endif %}
 {% endblock %}
