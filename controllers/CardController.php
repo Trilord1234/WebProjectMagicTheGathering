@@ -22,4 +22,14 @@ class CardController
             'title' => 'Ajouter une carte',
         ]);
     }
+    
+    /**
+     * Affiche le formulaire d'ajout d'une extension.
+     */
+    public function displayAddExtension(): void
+    {
+        echo $this->templates->render('add-extension.twig', [
+            'title' => 'Ajouter une extension',
+        ]);
+    }
 }

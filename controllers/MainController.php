@@ -24,4 +24,24 @@ class MainController
             'cards' => $this->cardService->getAll(),
         ]);
     }
+    
+    /**
+     * Affiche la page des logs.
+     */
+    public function displayLogs(): void
+    {
+        echo $this->templates->render('logs.twig', [
+            'title' => 'Logs',
+        ]);
+    }
+
+    /**
+     * Affiche la page de connexion.
+     */
+    public function displayLogin(): void
+    {
+        echo $this->templates->render('login.twig', [
+            'title' => 'Connexion',
+        ]);
+    }
 }
