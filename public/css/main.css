@@ -317,3 +317,13 @@ nav a:hover {
     background: rgba(214, 174, 60, 0.2);
     color: #f1d98a;
 }
+
+/* Titres des pages simples */
+main#contenu {
+    padding-top: 84px;
+}
+
+main#contenu h1 {
+    text-align: center;
+    color: #f1d98a;
+}
