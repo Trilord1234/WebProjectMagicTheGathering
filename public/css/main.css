@@ -252,7 +252,7 @@ html:not(.has-scene) #scene { display: none; }
 
 #scene-close {
     position: fixed;
-    top: 18px;
+    top: 70px;
     left: 18px;
     z-index: 52;
     padding: 9px 16px;
@@ -283,3 +283,37 @@ html:not(.has-scene) #scene-close { display: none; }
 
 html:not(.has-scene) #scene-vignette { display: none; }
 
+/* =========================================================
+   Menu
+   ========================================================= */
+
+header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    background: rgba(20, 12, 8, 0.82);
+    border-bottom: 1px solid rgba(214, 174, 60, 0.35);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 16px;
+}
+
+nav a {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #efe5cf;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: rgba(214, 174, 60, 0.2);
+    color: #f1d98a;
+}
