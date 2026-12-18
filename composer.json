@@ -7,7 +7,8 @@
             "helpers\\": ["helpers/"],
             "controllers\\": ["controllers/"],
             "config\\": ["config/"],
-            "models\\": ["models/"]
+            "models\\": ["models/"],
+            "exceptions\\": ["exceptions/"] 
         }
     },
     "require-dev": {
