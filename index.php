@@ -1,7 +1,7 @@
 <?php
 require_once 'vendor/autoload.php';
 
-use controllers\MainController;
+use controllers\Router\Router;
 use Twig\Environment;
 use Twig\Extension\DebugExtension;
 use Twig\Loader\FilesystemLoader;
@@ -12,5 +12,5 @@ $twig = new Environment($loader, [
 ]);
 $twig->addExtension(new DebugExtension());
 
-$controller = new MainController($twig);
-$controller->index();
+$router = new Router($twig);
+$router->routing($_GET, $_POST);

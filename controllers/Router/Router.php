@@ -1,0 +1,66 @@
+<?php
+
+namespace controllers\Router;
+
+use controllers\CardController;
+use controllers\Router\Route\RouteAddCard;
+use controllers\MainController;
+use controllers\Router\Route\RouteIndex;
+use Twig\Environment;
+
+/**
+ * Le routeur lit l'action de l'adresse, trouve la bonne route et la lance.
+ */
+class Router
+{
+    /** @var array<string, Route> */
+    private array $routeList = [];
+
+    /** @var array<string, MainController|CardController> */
+    private array $ctrlList = [];
+
+    private string $action_key;
+
+    private Environment $templates;
+
+    public function __construct(Environment $templates, string $name_of_action_key = 'action')
+    {
+        $this->templates = $templates;
+        $this->action_key = $name_of_action_key;
+        $this->createControllerList();
+        $this->createRouteList();
+    }
+
+    private function createControllerList(): void
+    {
+        $this->ctrlList = [
+            'main' => new MainController($this->templates),
+            'card' => new CardController($this->templates),
+        ];
+    }
+
+    private function createRouteList(): void
+    {
+        $this->routeList = [
+            '' => new RouteIndex('', $this->ctrlList['main']),
+            'add-card' => new RouteAddCard('add-card', $this->ctrlList['card']),
+        ];
+    }
+
+    /**
+     * Choisit la route d'après l'adresse et la lance.
+     *
+     * @param array<string, mixed> $get  contenu de $_GET
+     * @param array<string, mixed> $post contenu de $_POST
+     */
+    public function routing(array $get, array $post): void
+    {
+        $action = (string) ($get[$this->action_key] ?? '');
+        if (!isset($this->routeList[$action])) {
+            $action = '';   // action inconnue : on revient à l'accueil
+        }
+        $method = empty($post) ? 'GET' : 'POST';
+        $params = $method === 'POST' ? array_merge($get, $post) : $get;
+        $this->routeList[$action]->action($params, $method);
+    }
+}
