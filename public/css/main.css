@@ -252,7 +252,7 @@ html:not(.has-scene) #scene { display: none; }
 
 #scene-close {
     position: fixed;
-    top: 18px;
+    top: 70px;
     left: 18px;
     z-index: 52;
     padding: 9px 16px;
@@ -283,3 +283,132 @@ html:not(.has-scene) #scene-close { display: none; }
 
 html:not(.has-scene) #scene-vignette { display: none; }
 
+/* =========================================================
+   Menu
+   ========================================================= */
+
+header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    background: rgba(20, 12, 8, 0.82);
+    border-bottom: 1px solid rgba(214, 174, 60, 0.35);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 16px;
+}
+
+nav a {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #efe5cf;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: rgba(214, 174, 60, 0.2);
+    color: #f1d98a;
+}
+
+/* Titres des pages simples */
+main#contenu {
+    padding-top: 84px;
+}
+
+main#contenu h1 {
+    text-align: center;
+    color: #f1d98a;
+}
+
+.card-id {
+    text-align: center;
+    color: #efe5cf;
+}
+
+/* Message de confirmation : s'affiche en haut puis disparaît tout seul */
+.flash {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    z-index: 70;
+    margin: 0;
+    padding: 10px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: rgba(20, 12, 8, 0.92);
+    color: #f1d98a;
+    transform: translateX(-50%);
+    animation: flash-out 4.5s ease forwards;
+}
+
+@keyframes flash-out {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* Formulaire d'ajout / modification de carte */
+.card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 520px;
+    margin: 24px auto;
+    padding: 24px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: rgba(20, 12, 8, 0.82);
+    color: #efe5cf;
+}
+
+.card-form input,
+.card-form select,
+.card-form textarea {
+    padding: 8px;
+    border: 1px solid #6b5a3a;
+    border-radius: 6px;
+    background: #1c130d;
+    color: #efe5cf;
+    font: inherit;
+}
+
+.card-form button {
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    background: #3a2a14;
+    color: #f1d98a;
+    font: inherit;
+    cursor: pointer;
+}
+
+.card-form button:hover {
+    background: #4d381b;
+}
+
+.form-help {
+    margin: 4px 0 0;
+    font-size: 0.9em;
+    color: #cdbf9f;
+}
+
+.form-help a {
+    color: #f1d98a;
+}
+
+.error-message {
+    text-align: center;
+    color: #efe5cf;
+}
+
+.error-message a {
+    color: #f1d98a;
+}

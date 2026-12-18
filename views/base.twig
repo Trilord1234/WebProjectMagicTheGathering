@@ -8,7 +8,13 @@
 </head>
 <body>
     <header>
-        <nav></nav>
+        <nav>
+            <a href="index.php">Classeur</a>
+            <a href="index.php?action=add-card">Ajouter une carte</a>
+            <a href="index.php?action=add-card-extension">Ajouter une extension</a>
+            <a href="index.php?action=logs">Logs</a>
+            <a href="index.php?action=login">Connexion</a>
+        </nav>
     </header>
     <main id="contenu">
         {% block maincontent %}{% endblock %}
