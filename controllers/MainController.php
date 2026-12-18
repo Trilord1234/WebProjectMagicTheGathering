@@ -25,7 +25,7 @@ class MainController
             'message' => $message,
         ]);
     }
-    
+
     /**
      * Affiche la page des logs.
      */
@@ -43,6 +43,19 @@ class MainController
     {
         echo $this->templates->render('login.twig', [
             'title' => 'Connexion',
+        ]);
+    }
+    
+    /**
+     * Affiche la page d'erreur avec le code HTTP donné.
+     */
+    public function displayError(string $message, int $code = 500): void
+    {
+        http_response_code($code);
+        echo $this->templates->render('error.twig', [
+            'title' => 'Erreur ' . $code,
+            'code' => $code,
+            'message' => $message,
         ]);
     }
 }

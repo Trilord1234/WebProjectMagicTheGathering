@@ -403,3 +403,12 @@ main#contenu h1 {
 .form-help a {
     color: #f1d98a;
 }
+
+.error-message {
+    text-align: center;
+    color: #efe5cf;
+}
+
+.error-message a {
+    color: #f1d98a;
+}

@@ -2,6 +2,7 @@
 
 namespace controllers\Router;
 
+use Exception;
 use controllers\Router\Route\RouteDelCard;
 use controllers\Router\Route\RouteEditCard;
 use controllers\Router\Route\RouteAddExtension;
@@ -65,12 +66,18 @@ class Router
      */
     public function routing(array $get, array $post): void
     {
-        $action = (string) ($get[$this->action_key] ?? '');
-        if (!isset($this->routeList[$action])) {
-            $action = '';   // action inconnue : on revient à l'accueil
+        try {
+            $action = (string) ($get[$this->action_key] ?? '');
+            if (!isset($this->routeList[$action])) {
+                $this->ctrlList['main']->displayError("Cette page n'existe pas.", 404);
+                return;
+            }
+            $method = empty($post) ? 'GET' : 'POST';
+            $params = $method === 'POST' ? array_merge($get, $post) : $get;
+            $this->routeList[$action]->action($params, $method);
+        } catch (Exception $e) {
+            // Le détail de l'erreur sera écrit dans les logs (partie 5).
+            $this->ctrlList['main']->displayError("Une erreur est survenue.", 500);
         }
-        $method = empty($post) ? 'GET' : 'POST';
-        $params = $method === 'POST' ? array_merge($get, $post) : $get;
-        $this->routeList[$action]->action($params, $method);
     }
 }
