@@ -6,7 +6,8 @@
         "psr-4": {
             "helpers\\": ["helpers/"],
             "controllers\\": ["controllers/"],
-            "config\\": ["config/"]
+            "config\\": ["config/"],
+            "models\\": ["models/"]
         }
     },
     "require-dev": {
