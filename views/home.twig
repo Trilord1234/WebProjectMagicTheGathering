@@ -4,7 +4,30 @@
 
 {% block maincontent %}
     <h1>Collection of {{ username }}</h1>
-    <pre>
-        {{ dump(username) }}
-    </pre>
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Nom</th>
+                <th>Coût</th>
+                <th>Types</th>
+                <th>Extension</th>
+                <th>Rareté</th>
+                <th>Force / Endurance</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for card in cards %}
+            <tr>
+                <td><img src="{{ card.urlImg }}" alt="{{ card.name }}" width="100"></td>
+                <td>{{ card.name }}</td>
+                <td>{{ card.cost }}</td>
+                <td>{{ card.types }}</td>
+                <td>{{ card.extension }}</td>
+                <td>{{ card.rarity }}</td>
+                <td>{% if card.power is not null %}{{ card.power }} / {{ card.toughness }}{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 {% endblock %}
