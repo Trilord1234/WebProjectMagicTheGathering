@@ -24,6 +24,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 export function createProps({ scene, camera, flame, candleLight, scroll }) {
     const items = [];                       // { object, kind, onClick }
+    let extraObstacles = () => [];          // obstacles ajoutés par la scène : [x, z, rayon]
     const anims = [];                       // animations en cours : { t, dur, step(u, dt), done() }
     const star = starTexture();
     const starMat = () => new THREE.SpriteMaterial({ map: star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -33,7 +34,7 @@ export function createProps({ scene, camera, flame, candleLight, scroll }) {
 
     function add(object, kind, extra) { items.push({ object, kind, ...extra }); }
 
-    function run(dur, step, done) { anims.push({ t: 0, dur, step, done }); }
+    function run(dur, step, done) { const a = { t: 0, dur, step, done }; anims.push(a); return a; }
 
     // Secousse amortie autour d'un axe (chope, bouteille, tonneau, plume...)
     function wobble(obj, axis, amp, freq, dur, decay) {
@@ -138,14 +139,319 @@ export function createProps({ scene, camera, flame, candleLight, scroll }) {
         });
     }
 
+
+    // ----- La chope : on boit petit à petit, quand elle est vide un clic la remplit -----
+    const BEER_BASE = 0.1, BEER_H = 0.76;                    // fond et hauteur de la bière dans le modèle
+    const SIPS = 5;                                          // nombre de gorgées pour la vider
+    function setBeer(mug, level) {
+        const beer = mug.getObjectByName('Beer'), foam = mug.getObjectByName('Foam');
+        if (!beer || !foam) { return; }
+        const lv = Math.max(0, Math.min(1, level));
+        beer.scale.y = Math.max(0.001, lv);
+        beer.position.y = BEER_BASE * (1 - lv);              // le fond reste en place, la surface descend
+        foam.position.y = -BEER_H * (1 - lv);                // la mousse suit la surface
+        beer.visible = foam.visible = lv > 0.04;
+    }
+    const ease2 = (u) => u * u * (3 - 2 * u);
+    function drinkOrFill(mug) {
+        const beer = mug.getObjectByName('Beer');
+        if (!beer) { wobble(mug, 'z', 0.1, 17, 1.4, 3.6); return; }
+        const u = mug.userData;
+        if (u.level === undefined) { u.level = 1; u.baseY = mug.position.y; }
+        if (u.busy) { return; }
+        u.busy = true;
+        if (u.level < 0.04) {                                // vide : on la remplit
+            const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.04, 1, 12), new THREE.MeshStandardMaterial({ color: 0xd98a14, emissive: 0x7a3d00, emissiveIntensity: 0.5, transparent: true, opacity: 0.88, roughness: 0.2 }));
+            stream.raycast = () => {};
+            scene.add(stream);
+            const top = 3.6;                                  // d'où tombe le filet de bière
+            u.level = 1;
+            run(1.9, (k, t) => {
+                const fill = ease2(Math.min(1, Math.max(0, (t - 0.25) / 1.3)));
+                setBeer(mug, fill);
+                const surface = BEER_BASE + BEER_H * fill;
+                const grow = Math.min(1, t / 0.25), fade = t > 1.55 ? 1 - (t - 1.55) / 0.3 : 1;
+                const lenTop = top, lenBottom = (t < 1.55) ? surface : 1.0;
+                const len = Math.max(0.01, (lenTop - lenBottom) * grow);
+                stream.visible = fade > 0 && t < 1.85;
+                stream.scale.set(fade, len, fade);
+                stream.position.set(mug.position.x, lenTop - len / 2, mug.position.z);
+                if (t > 1.3) { const s = 1 + Math.sin((t - 1.3) * 10) * 0.012; mug.scale.set(s, 1, s); }
+                // la mousse gonfle à la fin
+                const foam = mug.getObjectByName('Foam'); if (foam) { foam.scale.y = 0.4 + 0.6 * ease2(Math.min(1, Math.max(0, (t - 1.0) / 0.8))); }
+            }, () => {
+                scene.remove(stream); stream.geometry.dispose(); stream.material.dispose();
+                mug.scale.set(1, 1, 1); setBeer(mug, 1);
+                const foam = mug.getObjectByName('Foam'); if (foam) { foam.scale.y = 1; }
+                u.busy = false;
+            });
+            return;
+        }
+        // une gorgée : la chope ne bouge pas, le niveau de bière descend et la mousse tressaute un peu
+        const from = u.level, to = Math.max(0, from - 1 / SIPS);
+        u.level = to < 0.04 ? 0 : to;
+        run(1.1, (k, t) => {
+            const drink = ease2(Math.min(1, t / 0.9));
+            setBeer(mug, from + (to - from) * drink);
+            const foam = mug.getObjectByName('Foam');
+            if (foam) { foam.scale.y = 1 + 0.12 * Math.sin(Math.min(1, t / 0.5) * Math.PI) * (1 - k); }
+        }, () => { setBeer(mug, u.level); const foam = mug.getObjectByName('Foam'); if (foam) { foam.scale.y = 1; } u.busy = false; });
+    }
+
+    // ----- Le message de la bouteille : un vrai parchemin dessiné par le code ; si public/img/bottle-note.png existe, l'image y est collée -----
+    const NOTE_W = 760, NOTE_H = 560;
+    const noteAspect = { v: NOTE_W / NOTE_H };
+    const noteMap = (() => {
+        const c = document.createElement('canvas'); c.width = NOTE_W; c.height = NOTE_H;
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+        function paint(img) {
+            const g = c.getContext('2d'); g.clearRect(0, 0, NOTE_W, NOTE_H);
+            // forme irrégulière : les bords du papier sont déchirés
+            const edge = (x0, y0, x1, y1, n) => { const pts = []; for (let i = 0; i <= n; i++) { const k = i / n; pts.push([x0 + (x1 - x0) * k + (Math.random() - 0.5) * 8, y0 + (y1 - y0) * k + (Math.random() - 0.5) * 8]); } return pts; };
+            const pts = [].concat(edge(10, 10, NOTE_W - 10, 10, 60), edge(NOTE_W - 10, 10, NOTE_W - 10, NOTE_H - 10, 44), edge(NOTE_W - 10, NOTE_H - 10, 10, NOTE_H - 10, 60), edge(10, NOTE_H - 10, 10, 10, 44));
+            g.save(); g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.clip();
+            const gr = g.createRadialGradient(NOTE_W / 2, NOTE_H / 2, 40, NOTE_W / 2, NOTE_H / 2, NOTE_W * 0.65);
+            gr.addColorStop(0, '#ecdcb0'); gr.addColorStop(0.7, '#d9c08a'); gr.addColorStop(1, '#a9824a');
+            g.fillStyle = gr; g.fillRect(0, 0, NOTE_W, NOTE_H);
+            for (let i = 0; i < 9000; i++) {                          // fibres du papier
+                g.fillStyle = 'rgba(' + (90 + Math.random() * 50) + ',' + (60 + Math.random() * 40) + ',20,' + (0.02 + Math.random() * 0.06) + ')';
+                g.fillRect(Math.random() * NOTE_W, Math.random() * NOTE_H, 1 + Math.random() * 6, 1);
+            }
+            for (let i = 0; i < 14; i++) {                            // taches
+                const x = Math.random() * NOTE_W, y = Math.random() * NOTE_H, r = 20 + Math.random() * 70;
+                const sg = g.createRadialGradient(x, y, 0, x, y, r); sg.addColorStop(0, 'rgba(120,80,30,0.13)'); sg.addColorStop(1, 'rgba(120,80,30,0)');
+                g.fillStyle = sg; g.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+            if (img) {                                                // l'image, collée dans le papier (elle prend la teinte du parchemin)
+                const mw = NOTE_W - 120, mh = NOTE_H - 110, k = Math.min(mw / img.width, mh / img.height);
+                const w = img.width * k, h = img.height * k;
+                g.globalCompositeOperation = 'multiply'; g.drawImage(img, (NOTE_W - w) / 2, (NOTE_H - h) / 2, w, h); g.globalCompositeOperation = 'source-over';
+            } else {
+                g.fillStyle = '#3b2a14'; g.textAlign = 'center';
+                g.font = 'italic 40px Georgia, serif'; g.fillText('Un message', NOTE_W / 2, 200);
+                g.fillText('dans la bouteille...', NOTE_W / 2, 260);
+                g.font = '24px Georgia, serif'; g.fillStyle = 'rgba(59,42,20,0.7)'; g.fillText('(image à venir)', NOTE_W / 2, 330);
+                g.strokeStyle = 'rgba(59,42,20,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(250, 360); g.bezierCurveTo(320, 340, 440, 380, 510, 355); g.stroke();
+            }
+            const eg = g.createRadialGradient(NOTE_W / 2, NOTE_H / 2, NOTE_H * 0.38, NOTE_W / 2, NOTE_H / 2, NOTE_W * 0.62);   // bords brûlés / noircis
+            eg.addColorStop(0, 'rgba(60,25,5,0)'); eg.addColorStop(1, 'rgba(50,20,4,0.75)');
+            g.fillStyle = eg; g.fillRect(0, 0, NOTE_W, NOTE_H);
+            g.restore();
+            t.needsUpdate = true;
+        }
+        paint(null);
+        const im = new Image();
+        im.onload = () => { paint(im); };
+        im.src = 'public/img/bottle-note.png';
+        return t;
+    })();
+    let activeNote = null;                                              // le message ouvert en ce moment (pour le ranger au prochain clic)
+    window.addEventListener('pointerdown', () => { if (activeNote) { activeNote.skip = true; } });
+    window.addEventListener('keydown', () => { if (activeNote) { activeNote.skip = true; } });
+
+    // ----- La bouteille : on la débouche (le bouchon saute), on verse, quand elle est vide on la rebouche -----
+    const WINE_BASE = 0.02, WINE_H = 0.88;
+    function setWine(bottle, level) {
+        const wine = bottle.getObjectByName('Wine');
+        if (!wine) { return; }
+        const lv = Math.max(0, Math.min(1, level));
+        wine.scale.y = Math.max(0.001, lv);
+        wine.position.y = WINE_BASE * (1 - lv);
+        wine.visible = lv > 0.03;
+    }
+    // Le rouleau de parchemin : un vrai petit objet 3D, couché dans la bouteille (visible dès que le vin a disparu)
+    function ensureNote(b, u) {
+        if (u.note) { return u.note; }
+        const W = 2.5, H = W / noteAspect.v;
+        const g = new THREE.Group(); g.name = 'Message'; g.rotation.order = 'ZYX';
+        const pg = new THREE.PlaneGeometry(1, 1, 1, 18);
+        const pp = pg.attributes.position;
+        for (let i = 0; i < pp.count; i++) { const y = pp.getY(i) * 2; pp.setZ(i, 0.07 * Math.pow(Math.abs(y), 6)); }
+        pg.computeVertexNormals();
+        const paper = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: noteMap, side: THREE.DoubleSide, toneMapped: false, transparent: true, alphaTest: 0.5 }));
+        paper.raycast = () => {}; g.add(paper);
+        const rollMat = new THREE.MeshStandardMaterial({ color: 0xd7bd86, roughness: 0.9 });
+        const capMat = new THREE.MeshStandardMaterial({ color: 0x8a6232, roughness: 0.8 });
+        const rollGeo = new THREE.CylinderGeometry(0.12, 0.12, 1, 20).rotateZ(Math.PI / 2);
+        const capGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16).rotateZ(Math.PI / 2);
+        const rolls = [new THREE.Mesh(rollGeo, rollMat), new THREE.Mesh(rollGeo, rollMat)];
+        const caps = [];
+        rolls.forEach((r, ri) => { r.raycast = () => {}; g.add(r); [-1, 1].forEach((sd) => { const c = new THREE.Mesh(capGeo, capMat); c.raycast = () => {}; c.userData = { sd, ri }; caps.push(c); g.add(c); }); });
+        const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.16, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9c1c24, roughness: 0.6 }));
+        ribbon.raycast = () => {}; g.add(ribbon);
+        function layout(unroll) {                                   // unroll : 0 = rouleau fermé, 1 = parchemin ouvert
+            const h = Math.max(0.001, H * unroll);
+            paper.scale.set(W, h, 1); paper.visible = unroll > 0.03;
+            rolls.forEach((r) => r.scale.set(W + 0.05, 1, 1));
+            rolls[0].position.y = h / 2; rolls[1].position.y = -h / 2;
+            caps.forEach((c) => c.position.set(c.userData.sd * (W / 2 + 0.05), rolls[c.userData.ri].position.y, 0));
+            ribbon.visible = unroll < 0.25;
+        }
+        layout(0);
+        const ws = b.getWorldScale(new THREE.Vector3()).x;
+        g.position.set(0, 0.5, 0); g.rotation.set(0, 0, 1.2); g.scale.setScalar(0.42 / ws);
+        g.visible = false; b.add(g);
+        u.note = { g, W, H, layout };
+        return u.note;
+    }
+    function bottleAction(b) {
+        const u = b.userData;
+        if (u.state === undefined) { u.state = 'corked'; u.level = 1; u.baseY = b.position.y; u.baseZ = b.position.z; u.baseRot = b.rotation.x; }
+        if (u.busy) { if (u.noteHold) { u.skip = true; } return; }   // un clic pendant la lecture range le message
+        const cork = b.getObjectByName('Cork');
+        if (u.state === 'corked' && !cork) { wobble(b, 'x', 0.09, 14, 1.6, 3.2); return; }
+        u.busy = true;
+        const neck = () => b.localToWorld(new THREE.Vector3(0, 2.1, 0));
+
+        if (u.state === 'corked') {                          // POP : le bouchon saute
+            const p0 = neck();
+            scene.attach(cork);
+            const land = new THREE.Vector3(b.position.x + 0.85, 0.09, b.position.z + 0.95);
+            const spin = new THREE.Vector3(rand(6, 11), rand(-4, 4), rand(6, 11));
+            cork.userData.land = land;
+            run(1.5, (k, t) => {
+                const hh = 2.2, T = 1.5;                       // monte puis retombe (parabole)
+                const x = p0.x + (land.x - p0.x) * (t / T), z = p0.z + (land.z - p0.z) * (t / T);
+                const y = p0.y + (land.y - p0.y) * (t / T) + hh * 4 * (t / T) * (1 - t / T);
+                cork.position.set(x, y, z);
+                cork.rotation.set(spin.x * t * (1 - k * 0.7), spin.y * t, spin.z * t * (1 - k * 0.7));
+            }, () => {
+                cork.position.copy(land); cork.rotation.set(0, 0.6, Math.PI / 2);
+                // petit rebond
+                const b0 = cork.position.clone();
+                run(0.35, (k) => { cork.position.y = b0.y + Math.sin(k * Math.PI) * 0.14; }, () => { cork.position.copy(b0); });
+            });
+            // gerbe de vin / bulles qui sort du goulot
+            for (let i = 0; i < 12; i++) {
+                const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xff6a7a }));
+                sp.position.copy(p0); sp.renderOrder = 10; scene.add(sp);
+                const vx = rand(-0.5, 0.5), vz = rand(-0.5, 0.5), vy = rand(1.2, 2.6), life = rand(0.6, 1.1), size = rand(0.08, 0.2);
+                run(life, (k, t) => {
+                    sp.position.set(p0.x + vx * t, p0.y + vy * t - 3.4 * t * t, p0.z + vz * t);
+                    sp.scale.setScalar(size * (1 - k)); sp.material.opacity = 1 - k;
+                }, () => { scene.remove(sp); sp.material.dispose(); });
+            }
+            wobble(b, 'z', 0.07, 16, 1.0, 4);
+            const sc0 = ensureNote(b, u);                         // le vin disparaît : on voit le rouleau couché dans le verre
+            const glass = b.getObjectByName('BottleGlass');
+            if (glass) { glass.material = glass.material.clone(); glass.material.transparent = true; glass.material.depthWrite = false; }
+            run(1.0, (k) => {
+                setWine(b, 1 - ease2(k)); if (k > 0.35) { sc0.g.visible = true; }
+                if (glass) { glass.material.opacity = 1 - 0.62 * ease2(k); }      // le verre devient transparent : on voit le rouleau dedans
+            }, () => { setWine(b, 0); u.level = 0; });
+            run(0.5, () => {}, () => { u.state = 'open'; u.busy = false; });
+            return;
+        }
+
+        if (u.state === 'open') {                            // le message sort de la bouteille
+            const sc = ensureNote(b, u);
+            const g = sc.g, W = sc.W, H = sc.H;
+            const ws = b.getWorldScale(new THREE.Vector3()).x, REST = 0.42;
+            const p0 = neck();
+            const restWorld = b.localToWorld(new THREE.Vector3(0, 0.5, 0));
+            scene.attach(g); g.visible = true;
+            const hp = new THREE.Vector3(b.position.x - 1.0, 1.7, b.position.z + 4.2);
+            for (let i = 0; i < 10; i++) {                  // petites étincelles dorées au départ
+                const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffd27a }));
+                sp.position.copy(p0); sp.renderOrder = 10; scene.add(sp);
+                const vx = rand(-0.5, 0.5), vz = rand(-0.5, 0.5), vy = rand(0.8, 2), life = rand(0.6, 1), size = rand(0.07, 0.16);
+                run(life, (k, t) => { sp.position.set(p0.x + vx * t, p0.y + vy * t - 2.5 * t * t, p0.z + vz * t); sp.scale.setScalar(size * (1 - k)); sp.material.opacity = 1 - k; }, () => { scene.remove(sp); sp.material.dispose(); });
+            }
+            const RISE = 1.7, OPEN = 0.9, HOLD = 9, CLOSE = 1.5;
+            let phase = 'rise', ph0 = 0, from = null, doneFlag = false;
+            const cur = { pos: g.position.clone(), unroll: 0, scl: REST };
+            u.skip = false; activeNote = u;
+            // le rouleau sort par le goulot : debout dans la bouteille, il monte le long de l'axe, puis part vers l'avant
+            const axis = (y) => b.localToWorld(new THREE.Vector3(0, y, 0));
+            const Y_IN = 0.6, Y_OUT = 2.1 + 0.62;                       // centre du rouleau : au fond / juste au-dessus du goulot
+            const pIn = axis(Y_IN), pOut = axis(Y_OUT);
+            const tmp = new THREE.Object3D(); tmp.position.copy(hp); tmp.lookAt(camera.position);
+            const faceQ = tmp.quaternion.clone();
+            const upQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2, 'ZYX'));
+            const tmpE = new THREE.Euler(0, 0, 0, 'ZYX');
+            const noteAnim = run(RISE + OPEN + HOLD + CLOSE + 5, (k, t) => {
+                if (u.skip && phase !== 'close') { phase = 'close'; ph0 = t; from = { pos: cur.pos.clone(), unroll: cur.unroll, scl: cur.scl, q: g.quaternion.clone() }; }
+                if (phase === 'rise') {
+                    const r = Math.min(1, t / RISE);
+                    cur.unroll = 0;
+                    if (r < 0.22) {                                  // il se redresse dans la bouteille
+                        const m = ease2(r / 0.22);
+                        cur.pos.lerpVectors(restWorld, pIn, m); cur.scl = REST;
+                        g.rotation.set(0, 0, 1.2 + (Math.PI / 2 - 1.2) * m);
+                    } else if (r < 0.55) {                           // il monte tout droit dans le goulot, en tournant sur lui-même
+                        const m = ease2((r - 0.22) / 0.33);
+                        cur.pos.lerpVectors(pIn, pOut, m); cur.scl = REST;
+                        g.rotation.set(0, 0, Math.PI / 2); g.rotateY(0); tmpE.set(m * 9, 0, Math.PI / 2, 'ZYX'); g.quaternion.setFromEuler(tmpE);
+                    } else {                                         // une fois dehors, il part vers l'avant en s'agrandissant
+                        const m = ease2((r - 0.55) / 0.45);
+                        cur.pos.lerpVectors(pOut, hp, m); cur.pos.y += Math.sin(m * Math.PI) * 0.8;
+                        cur.scl = REST + (1 - REST) * m;
+                        g.quaternion.copy(upQ).slerp(faceQ, m);
+                    }
+                    g.position.copy(cur.pos);
+                    if (t >= RISE) { phase = 'open'; ph0 = t; }
+                } else if (phase === 'open') {
+                    cur.pos.copy(hp); cur.scl = 1; cur.unroll = ease2(Math.min(1, (t - ph0) / OPEN));
+                    g.position.copy(cur.pos); g.quaternion.copy(faceQ); g.lookAt(camera.position);
+                    if (t - ph0 >= OPEN) { phase = 'hold'; ph0 = t; }
+                } else if (phase === 'hold') {
+                    cur.pos.copy(hp); cur.pos.y += Math.sin(t * 1.6) * 0.05; cur.unroll = 1;
+                    g.position.copy(cur.pos); g.lookAt(camera.position);
+                    if (t - ph0 >= HOLD) { u.skip = true; }
+                } else {                                        // il se renroule, se redresse, redescend dans le goulot puis se couche
+                    const c = Math.min(1, (t - ph0) / CLOSE);
+                    cur.unroll = from.unroll * (1 - Math.min(1, c * 2.2));
+                    if (c < 0.4) {
+                        const m = ease2(c / 0.4);
+                        cur.pos.lerpVectors(from.pos, pOut, m); cur.scl = from.scl + (REST - from.scl) * m;
+                        g.quaternion.copy(from.q).slerp(upQ, m);
+                    } else if (c < 0.78) {
+                        const m = ease2((c - 0.4) / 0.38);
+                        cur.pos.lerpVectors(pOut, pIn, m); cur.scl = REST;
+                        tmpE.set(-m * 9, 0, Math.PI / 2, 'ZYX'); g.quaternion.setFromEuler(tmpE);
+                    } else {
+                        const m = ease2((c - 0.78) / 0.22);
+                        cur.pos.lerpVectors(pIn, restWorld, m); cur.scl = REST;
+                        g.rotation.set(0, 0, Math.PI / 2 + (1.2 - Math.PI / 2) * m);
+                    }
+                    g.position.copy(cur.pos);
+                    if (c >= 1) { doneFlag = true; }
+                }
+                g.scale.setScalar(cur.scl);
+                sc.layout(cur.unroll);
+                if (doneFlag) { noteAnim.dur = 0.0001; }
+            }, () => {
+                activeNote = null; u.skip = false;
+                b.add(g); g.position.set(0, 0.5, 0); g.rotation.set(0, 0, 1.2); g.scale.setScalar(REST / ws); sc.layout(0);
+                u.busy = false;
+            });
+            return;
+        }
+
+    }
     const actions = {
         dice(item) {
             const d = item.object;
             if (d.userData.rolling) { return; }
             d.userData.rolling = true;
             const x0 = d.position.x, z0 = d.position.z, y0 = d.position.y;
-            const x1 = THREE.MathUtils.clamp(x0 + rand(-1.4, 1.4), -2.2, 3.4);
-            const z1 = THREE.MathUtils.clamp(z0 + rand(-0.9, 0.9), 1.3, 3.0);
+            // obstacles : les tas de pièces, les autres dés et (si fournis par la scène) la console. Le dé choisit un endroit libre,
+            // et son trajet ne doit pas passer à travers non plus.
+            const obst = [];
+            items.forEach((it) => {
+                if (it.kind === 'coins') { const bx = new THREE.Box3().setFromObject(it.object), c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()); obst.push([c.x, c.z, Math.max(sz.x, sz.z) / 2 + 0.2]); }
+                if (it.kind === 'dice' && it.object !== d) { obst.push([it.object.position.x, it.object.position.z, 0.36]); }
+            });
+            extraObstacles().forEach((o) => obst.push(o));
+            const DR = 0.3;                                         // rayon du dé + marge
+            const free = (px, pz) => obst.every((o) => Math.hypot(px - o[0], pz - o[1]) > o[2] + DR);
+            const pathFree = (ax, az, bx2, bz2) => { for (let i = 1; i <= 12; i++) { const k = i / 12; if (!free(ax + (bx2 - ax) * k, az + (bz2 - az) * k)) { return false; } } return true; };
+            let x1 = x0, z1 = z0;
+            for (let tries = 0; tries < 60; tries++) {
+                const cx = THREE.MathUtils.clamp(x0 + rand(-1.6, 1.6), -2.2, 3.4);
+                const cz = THREE.MathUtils.clamp(z0 + rand(-1.0, 1.0), 1.3, 3.0);
+                if (free(cx, cz) && pathFree(x0, z0, cx, cz)) { x1 = cx; z1 = cz; break; }
+            }
             const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.floor(rand(0, 4)) * Math.PI / 2, rand(0, 6.28), Math.floor(rand(0, 4)) * Math.PI / 2, 'YXZ'));
             const q0 = d.quaternion.clone();
             const axis = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize();
@@ -196,8 +502,8 @@ export function createProps({ scene, camera, flame, candleLight, scroll }) {
                 }, () => { scene.remove(sp); sp.material.dispose(); });
             }
         },
-        mug(item) { wobble(item.object, 'z', 0.1, 17, 1.4, 3.6); },
-        bottle(item) { wobble(item.object, 'x', 0.09, 14, 1.6, 3.2); },
+        mug(item) { drinkOrFill(item.object); },
+        bottle(item) { bottleAction(item.object); },
         barrel(item) { wobble(item.object, 'z', 0.07, 12, 1.5, 3.4); },
         inkwell(item) { writeOnPaper(item.object); },
     };
@@ -235,5 +541,7 @@ export function createProps({ scene, camera, flame, candleLight, scroll }) {
         candleLight.intensity += flare * 55;           // (appelé après le scintillement normal de la bougie)
     }
 
-    return { add, click, pick, update, set timeScale(v) { timeScale = v; }, get flare() { return flare; }, get active() { return anims.length; } };
+    function setAction(kind, fn) { actions[kind] = fn; }      // remplace le comportement d'un objet (ex. le tonneau, géré dans cats.js)
+
+    return { add, click, pick, update, setAction, run, wobble, setObstacles(fn) { extraObstacles = fn; }, set timeScale(v) { timeScale = v; }, get flare() { return flare; }, get active() { return anims.length; } };
 }
