@@ -5,7 +5,10 @@
 {% block maincontent %}
     {# Message de confirmation (par exemple après une suppression) #}
     {% if message %}
-        <p class="flash" role="status">{{ message }}</p>
+        <div class="flash flash-{{ message.color }}" role="status">
+            <strong>{{ message.title }}</strong>
+            <span>{{ message.message }}</span>
+        </div>
     {% endif %}
     {# Image du dos des cartes : à placer dans public/img/ #}
     {% set cardBack = 'public/img/card-back.png' %}

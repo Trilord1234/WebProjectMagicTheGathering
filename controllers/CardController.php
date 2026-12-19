@@ -2,6 +2,7 @@
 
 namespace controllers;
 
+use helpers\Message;
 use exceptions\CardNotFoundException;
 use services\CardService;
 use Twig\Environment;
@@ -57,7 +58,9 @@ class CardController
     public function addCard(array $data): void
     {
         $created = $this->cardService->addCard($data);
-        $message = $created ? 'La carte a bien été ajoutée.' : "La carte n'a pas pu être ajoutée.";
+        $message = $created
+            ? new Message('La carte a bien été ajoutée.', Message::COLOR_SUCCESS, 'Succès')
+            : new Message("La carte n'a pas pu être ajoutée.", Message::COLOR_ERROR, 'Erreur');
         $this->mainController->index($message);
     }
 
@@ -68,10 +71,11 @@ class CardController
     public function deleteCardAndIndex(?string $id = null): void
     {
         if ($id === null) {
-            $message = "Aucune carte à supprimer.";
+            $message = new Message('Aucune carte à supprimer.', Message::COLOR_ERROR, 'Erreur');
+        } elseif ($this->cardService->deleteCard($id)) {
+            $message = new Message('La carte a bien été supprimée.', Message::COLOR_SUCCESS, 'Succès');
         } else {
-            $deleted = $this->cardService->deleteCard($id);
-            $message = $deleted ? 'La carte a bien été supprimée.' : "La carte n'a pas pu être supprimée.";
+            $message = new Message("La carte n'a pas pu être supprimée.", Message::COLOR_ERROR, 'Erreur');
         }
         $this->mainController->index($message);
     }
@@ -83,13 +87,13 @@ class CardController
     {
         try {
             $this->cardService->editCard($data);
-            $message = 'La carte a bien été modifiée.';
+            $message = new Message('La carte a bien été modifiée.', Message::COLOR_SUCCESS, 'Succès');
         } catch (CardNotFoundException $e) {
-            $message = 'Carte introuvable.';
+            $message = new Message('Carte introuvable.', Message::COLOR_ERROR, 'Erreur');
         }
         $this->mainController->index($message);
     }
-    
+
     /**
      * Affiche le formulaire d'ajout d'une extension.
      */

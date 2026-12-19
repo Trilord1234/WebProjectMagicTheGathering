@@ -424,3 +424,25 @@ main#contenu h1 {
     color: #ffd9d2;
     text-align: center;
 }
+
+/* Couleurs et titre des messages */
+.flash strong {
+    display: block;
+    margin-bottom: 2px;
+    text-align: center;
+}
+
+.flash-success {
+    border-color: #6fae6a;
+    color: #d6f2d2;
+}
+
+.flash-error {
+    border-color: #b5493a;
+    color: #ffd9d2;
+}
+
+.flash-info {
+    border-color: #5b8fc7;
+    color: #d5e6f7;
+}
