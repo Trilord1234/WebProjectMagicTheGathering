@@ -16,7 +16,7 @@ class Card
     private string $rarity;
     private ?int $power = null;
     private ?int $toughness = null;
-    private string $extension;
+    private Extension $extension;
     private ?string $illustrator = null;
     private string $urlImg;
 
@@ -61,8 +61,8 @@ class Card
     public function getToughness(): ?int { return $this->toughness; }
     public function setToughness(?int $toughness): void { $this->toughness = $toughness; }
 
-    public function getExtension(): string { return $this->extension; }
-    public function setExtension(string $extension): void { $this->extension = $extension; }
+    public function getExtension(): Extension { return $this->extension; }
+    public function setExtension(Extension $extension): void { $this->extension = $extension; }
 
     public function getIllustrator(): ?string { return $this->illustrator; }
     public function setIllustrator(?string $illustrator): void { $this->illustrator = $illustrator; }

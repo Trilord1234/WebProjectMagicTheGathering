@@ -4,19 +4,22 @@ namespace services;
 
 use helpers\UUID;
 use exceptions\CardNotFoundException;
+use exceptions\ExtensionNotFoundException;
 use models\Card;
 use models\CardDAO;
 
 /**
- * Transforme les données brutes du DAO en objets Card.
+ * Coordonne les DAO pour créer des objets Card complets (avec leur extension).
  */
 class CardService
 {
     private CardDAO $cardDAO;
+    private ExtensionService $extensionService;
 
     public function __construct()
     {
         $this->cardDAO = new CardDAO();
+        $this->extensionService = new ExtensionService();
     }
 
     /**
@@ -43,11 +46,15 @@ class CardService
 
     /**
      * Ajoute une carte en base avec un nouvel id.
-     * Retourne true si la carte a bien été ajoutée.
+     * Retourne true si la carte a bien été ajoutée (false si l'extension n'existe pas).
      */
     public function addCard(array $data): bool
     {
-        $card = $this->createCard($data);
+        try {
+            $card = $this->createCard($data);
+        } catch (ExtensionNotFoundException $e) {
+            return false;
+        }
         $card->setId(UUID::uuid7());
         return $this->cardDAO->createCard($card) > 0;
     }
@@ -64,6 +71,7 @@ class CardService
     /**
      * Modifie une carte existante avec les nouvelles données.
      * @throws CardNotFoundException si l'id n'existe pas
+     * @throws ExtensionNotFoundException si l'extension n'existe pas
      */
     public function editCard(array $data): void
     {
@@ -72,12 +80,15 @@ class CardService
         $this->cardDAO->getByID($card->getId());
         $this->cardDAO->editCard($card);
     }
-    
+
     /**
-     * Crée un objet Card à partir d'une ligne de la base.
+     * Crée un objet Card à partir d'une ligne de la base ou d'un formulaire.
+     * La base et les formulaires donnent l'id de l'extension : on le remplace par l'objet Extension.
+     * @throws ExtensionNotFoundException si l'extension n'existe pas
      */
     private function createCard(array $data): Card
     {
+        $data['extension'] = $this->extensionService->getByID((int) $data['extension']);
         $card = new Card();
         $card->hydrate($data);
         return $card;
