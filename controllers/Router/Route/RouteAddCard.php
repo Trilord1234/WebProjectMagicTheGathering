@@ -42,7 +42,7 @@ class RouteAddCard extends Route
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];
         } catch (Exception $e) {
-            $this->controller->displayAddCard(null, 'Le formulaire est incomplet.');
+            $this->controller->displayAddCard('Le formulaire est incomplet.');
             return;
         }
 

@@ -51,7 +51,7 @@ class CardService
         $card->setId(UUID::uuid7());
         return $this->cardDAO->createCard($card) > 0;
     }
-    
+
     /**
      * Supprime une carte.
      * Retourne true si une carte a bien été supprimée.
@@ -61,6 +61,18 @@ class CardService
         return $this->cardDAO->deleteCard($id) > 0;
     }
 
+    /**
+     * Modifie une carte existante avec les nouvelles données.
+     * @throws CardNotFoundException si l'id n'existe pas
+     */
+    public function editCard(array $data): void
+    {
+        $card = $this->createCard($data);
+        // Lève CardNotFoundException si la carte n'existe pas
+        $this->cardDAO->getByID($card->getId());
+        $this->cardDAO->editCard($card);
+    }
+    
     /**
      * Crée un objet Card à partir d'une ligne de la base.
      */

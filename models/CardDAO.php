@@ -65,4 +65,31 @@ class CardDAO extends BasePDODAO
     {
         return $this->execRequest('DELETE FROM card WHERE id = ?', [$id])->rowCount();
     }
+
+    /**
+     * Met à jour tous les champs d'une carte (sauf son id).
+     */
+    public function editCard(Card $card): void
+    {
+        $this->execRequest(
+            'UPDATE card
+             SET name = ?, cost = ?, types = ?, flavortext = ?, textbox = ?, rarity = ?,
+                 power = ?, toughness = ?, extension = ?, illustrator = ?, url_img = ?
+             WHERE id = ?',
+            [
+                $card->getName(),
+                $card->getCost(),
+                $card->getTypes(),
+                $card->getFlavortext(),
+                $card->getTextbox(),
+                $card->getRarity(),
+                $card->getPower(),
+                $card->getToughness(),
+                $card->getExtension(),
+                $card->getIllustrator(),
+                $card->getUrlImg(),
+                $card->getId(),
+            ]
+        );
+    }
 }
