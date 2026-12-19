@@ -32,6 +32,7 @@ The collection is displayed as a 3D card binder placed on a tavern table. The bi
 4. Add your own images in `public/img/`:
    - `logo.png`: the logo (transparent PNG)
    - `card-back.png`: the back of a card
+   - `bottle-note.png` (optional): the picture shown on the scroll found in the bottle
 
 5. Start the local server:
 
@@ -40,6 +41,10 @@ The collection is displayed as a 3D card binder placed on a tavern table. The bi
    ```
 
    Then open http://localhost:8000
+
+## Easter eggs
+
+The tavern table is interactive: click the mug, the bottle, the barrel, the dice and the coins. A Konami code (up, up, down, down, left, right, left, right, B, A) makes a handheld console fall on the table.
 
 ## Tests
 
@@ -56,7 +61,7 @@ vendor/bin/phpunit
 | `services/` | Business logic (`CardService`) |
 | `controllers/` | Controllers that prepare the data for the views |
 | `exceptions/` | Custom exceptions |
-| `helpers/` | Helpers (UUID generation) |
+| `helpers/` | Helpers (UUID generation, `Message` shown after an action) |
 | `views/` | Twig templates |
 | `public/css/` | Stylesheet |
 | `public/js/` | 3D scene (three.js), binder pages, clickable props, card zoom |
