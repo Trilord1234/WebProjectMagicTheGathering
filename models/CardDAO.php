@@ -85,7 +85,7 @@ class CardDAO extends BasePDODAO
                 $card->getRarity(),
                 $card->getPower(),
                 $card->getToughness(),
-                $card->getExtension(),
+                $card->getExtension()->getId(),
                 $card->getIllustrator(),
                 $card->getUrlImg(),
                 $card->getId(),

@@ -44,7 +44,7 @@ class RouteEditCard extends Route
                 // Un champ vide devient null, sinon un nombre entier
                 'power' => $power === '' ? null : (int) $power,
                 'toughness' => $toughness === '' ? null : (int) $toughness,
-                'extension' => $this->getParam($params, 'extension', false),
+                'extension' => intval($this->getParam($params, 'extension', false)),
                 'illustrator' => $this->getParam($params, 'illustrator'),
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];

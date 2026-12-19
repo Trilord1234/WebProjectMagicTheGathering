@@ -2,6 +2,8 @@
 
 namespace controllers;
 
+use exceptions\ExtensionNotFoundException;
+use services\ExtensionService;
 use helpers\Message;
 use exceptions\CardNotFoundException;
 use services\CardService;
@@ -11,12 +13,14 @@ class CardController
 {
     private Environment $templates;
     private CardService $cardService;
+    private ExtensionService $extensionService;
     private MainController $mainController;
 
     public function __construct(Environment $templates)
     {
         $this->templates = $templates;
         $this->cardService = new CardService();
+        $this->extensionService = new ExtensionService();
         $this->mainController = new MainController($templates);
     }
 
@@ -29,6 +33,7 @@ class CardController
         echo $this->templates->render('add-card.twig', [
             'title' => 'Ajouter une carte',
             'card' => null,
+            'extensions' => $this->extensionService->getAll(),
             'message' => $message,
         ]);
     }
@@ -48,6 +53,7 @@ class CardController
         echo $this->templates->render('add-card.twig', [
             'title' => 'Modifier une carte',
             'card' => $card,
+            'extensions' => $this->extensionService->getAll(),
             'message' => null,
         ]);
     }
@@ -90,6 +96,8 @@ class CardController
             $message = new Message('La carte a bien été modifiée.', Message::COLOR_SUCCESS, 'Succès');
         } catch (CardNotFoundException $e) {
             $message = new Message('Carte introuvable.', Message::COLOR_ERROR, 'Erreur');
+        } catch (ExtensionNotFoundException $e) {
+            $message = new Message("L'extension choisie n'existe pas.", Message::COLOR_ERROR, 'Erreur');
         }
         $this->mainController->index($message);
     }

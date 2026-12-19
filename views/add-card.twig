@@ -11,6 +11,7 @@
 
     {# Si une carte est fournie, le formulaire sert à la modifier #}
     {% set rarity = card.rarity ?? 'Common' %}
+    {% set currentExtensionId = card.extension.id ?? 0 %}
 
     <form class="card-form" method="post" action="index.php?action={{ card ? 'edit-card' : 'add-card' }}">
         {% if card %}
@@ -46,7 +47,11 @@
         <input type="number" id="toughness" name="toughness" min="0" value="{{ card.toughness ?? '' }}">
 
         <label for="extension">Extension</label>
-        <input type="text" id="extension" name="extension" value="{{ card.extension ?? '' }}" required>
+        <select id="extension" name="extension" required>
+            {% for extension in extensions %}
+                <option value="{{ extension.id }}"{{ extension.id == currentExtensionId ? ' selected' }}>{{ extension.name }}</option>
+            {% endfor %}
+        </select>
 
         <label for="illustrator">Illustrateur</label>
         <input type="text" id="illustrator" name="illustrator" value="{{ card.illustrator ?? '' }}">
