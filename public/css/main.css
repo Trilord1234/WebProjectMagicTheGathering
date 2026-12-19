@@ -412,3 +412,37 @@ main#contenu h1 {
 .error-message a {
     color: #f1d98a;
 }
+
+/* Message d'erreur au-dessus d'un formulaire */
+.form-error {
+    max-width: 520px;
+    margin: 16px auto 0;
+    padding: 10px 16px;
+    border: 1px solid #b5493a;
+    border-radius: 8px;
+    background: rgba(90, 20, 15, 0.85);
+    color: #ffd9d2;
+    text-align: center;
+}
+
+/* Couleurs et titre des messages */
+.flash strong {
+    display: block;
+    margin-bottom: 2px;
+    text-align: center;
+}
+
+.flash-success {
+    border-color: #6fae6a;
+    color: #d6f2d2;
+}
+
+.flash-error {
+    border-color: #b5493a;
+    color: #ffd9d2;
+}
+
+.flash-info {
+    border-color: #5b8fc7;
+    color: #d5e6f7;
+}

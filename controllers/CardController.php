@@ -2,28 +2,98 @@
 
 namespace controllers;
 
+use helpers\Message;
+use exceptions\CardNotFoundException;
+use services\CardService;
 use Twig\Environment;
 
 class CardController
 {
     private Environment $templates;
+    private CardService $cardService;
+    private MainController $mainController;
 
     public function __construct(Environment $templates)
     {
         $this->templates = $templates;
+        $this->cardService = new CardService();
+        $this->mainController = new MainController($templates);
     }
 
     /**
      * Affiche le formulaire d'ajout d'une carte.
+     * Le message sert à afficher une erreur au-dessus du formulaire.
      */
-    public function displayAddCard(?string $id = null): void
+    public function displayAddCard(?string $message = null): void
     {
         echo $this->templates->render('add-card.twig', [
-            'title' => $id === null ? 'Ajouter une carte' : 'Modifier une carte',
-            'cardId' => $id,
+            'title' => 'Ajouter une carte',
+            'card' => null,
+            'message' => $message,
         ]);
     }
-    
+
+    /**
+     * Affiche le formulaire rempli avec les infos de la carte à modifier.
+     */
+    public function displayEditCard(string $id): void
+    {
+        try {
+            $card = $this->cardService->getByID($id);
+        } catch (CardNotFoundException $e) {
+            $this->displayAddCard('Carte introuvable.');
+            return;
+        }
+
+        echo $this->templates->render('add-card.twig', [
+            'title' => 'Modifier une carte',
+            'card' => $card,
+            'message' => null,
+        ]);
+    }
+
+    /**
+     * Ajoute la carte puis affiche l'accueil avec un message.
+     */
+    public function addCard(array $data): void
+    {
+        $created = $this->cardService->addCard($data);
+        $message = $created
+            ? new Message('La carte a bien été ajoutée.', Message::COLOR_SUCCESS, 'Succès')
+            : new Message("La carte n'a pas pu être ajoutée.", Message::COLOR_ERROR, 'Erreur');
+        $this->mainController->index($message);
+    }
+
+    /**
+     * Supprime la carte puis affiche l'accueil avec un message.
+     * Sans id, rien n'est supprimé et le message l'indique.
+     */
+    public function deleteCardAndIndex(?string $id = null): void
+    {
+        if ($id === null) {
+            $message = new Message('Aucune carte à supprimer.', Message::COLOR_ERROR, 'Erreur');
+        } elseif ($this->cardService->deleteCard($id)) {
+            $message = new Message('La carte a bien été supprimée.', Message::COLOR_SUCCESS, 'Succès');
+        } else {
+            $message = new Message("La carte n'a pas pu être supprimée.", Message::COLOR_ERROR, 'Erreur');
+        }
+        $this->mainController->index($message);
+    }
+
+    /**
+     * Modifie la carte puis affiche l'accueil avec un message.
+     */
+    public function editCardAndIndex(array $data): void
+    {
+        try {
+            $this->cardService->editCard($data);
+            $message = new Message('La carte a bien été modifiée.', Message::COLOR_SUCCESS, 'Succès');
+        } catch (CardNotFoundException $e) {
+            $message = new Message('Carte introuvable.', Message::COLOR_ERROR, 'Erreur');
+        }
+        $this->mainController->index($message);
+    }
+
     /**
      * Affiche le formulaire d'ajout d'une extension.
      */
