@@ -118,20 +118,143 @@
         el.addEventListener('click', closeZoom);
     });
 
-    // Confirmation avant de supprimer
-    document.getElementById('zoom-delete').addEventListener('click', function (event) {
-        if (!window.confirm('Supprimer cette carte ?')) {
-            event.preventDefault();
+    // Carte qui brûle : l'image est redessinée sur un canvas, pixel par pixel, du bas vers le haut.
+    // Quand le feu est fini, on va sur la route de suppression (index.php?action=del-card&id=...).
+    let burning = false;
+    function burnAndGo(href) {
+        if (burning) { return; }
+        const box = zoomFlip.getBoundingClientRect();
+        const cw = Math.round(box.width), ch = Math.round(box.height);
+        const M = 90;                                              // marge autour de la carte pour les flammes
+        const cv = document.createElement('canvas');
+        cv.width = cw + 2 * M; cv.height = ch + 2 * M;
+        cv.style.cssText = 'position:fixed;left:' + (box.left - M) + 'px;top:' + (box.top - M) + 'px;width:' + cv.width + 'px;height:' + cv.height + 'px;pointer-events:none;z-index:60';
+        zoomFlip.classList.remove('flipped');
+        zoom.appendChild(cv);
+        const g = cv.getContext('2d');
+        burning = true;
+        zoom.style.pointerEvents = 'none';
+        zoomFlip.style.transition = 'none'; zoomFlip.style.visibility = 'hidden';
+        zoomFlip.getBoundingClientRect();
+
+        // bruit lisse : c'est lui qui donne la forme irrégulière du feu
+        function makeNoise(gw, gh) { const a = new Float32Array((gw + 1) * (gh + 1)); for (let i = 0; i < a.length; i++) { a[i] = Math.random(); } return { a, gw, gh }; }
+        function sample(n, u, v) {
+            const x = u * n.gw, y = v * n.gh, x0 = Math.min(n.gw - 1, Math.floor(x)), y0 = Math.min(n.gh - 1, Math.floor(y));
+            const fx = x - x0, fy = y - y0, W = n.gw + 1;
+            const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+            const top = n.a[y0 * W + x0] * (1 - sx) + n.a[y0 * W + x0 + 1] * sx;
+            const bot = n.a[(y0 + 1) * W + x0] * (1 - sx) + n.a[(y0 + 1) * W + x0 + 1] * sx;
+            return top * (1 - sy) + bot * sy;
         }
+        const n1 = makeNoise(6, 8), n2 = makeNoise(18, 25), n3 = makeNoise(60, 84);
+        const field = new Float32Array(cw * ch);
+        for (let y = 0; y < ch; y++) {
+            for (let x = 0; x < cw; x++) {
+                const u = x / cw, v = y / ch;
+                const n = sample(n1, u, v) * 0.55 + sample(n2, u, v) * 0.3 + sample(n3, u, v) * 0.15;
+                field[y * cw + x] = n * 0.3 + (1 - v) * 0.7;       // le bas brûle en premier
+            }
+        }
+        // Le feu ne lit jamais les pixels de l'image (elle vient d'un autre site : le navigateur l'interdit).
+        // On dessine l'image, puis on gomme la partie brûlée et on peint le bord incandescent par-dessus.
+        const maskC = document.createElement('canvas'); maskC.width = cw; maskC.height = ch;
+        const ovC = document.createElement('canvas'); ovC.width = cw; ovC.height = ch;
+        const mg = maskC.getContext('2d'), og = ovC.getContext('2d');
+        const maskD = mg.createImageData(cw, ch), ovD = og.createImageData(cw, ch);
+        const m = maskD.data, o = ovD.data;
+        const parts = [];
+        const DURATION = 3600;
+        const t0 = performance.now();
+        let last = t0;
+
+        function spawn(kind, x, y) {
+            parts.push({ kind, x, y, vx: (Math.random() - 0.5) * (kind === 'ember' ? 60 : 24), vy: -(kind === 'ember' ? 60 + Math.random() * 90 : kind === 'flame' ? 40 + Math.random() * 50 : 20 + Math.random() * 25),
+                age: 0, life: kind === 'ember' ? 0.8 + Math.random() * 0.9 : kind === 'flame' ? 0.35 + Math.random() * 0.3 : 0.9 + Math.random() * 0.8,
+                size: kind === 'ember' ? 1.5 + Math.random() * 2 : kind === 'flame' ? 10 + Math.random() * 14 : 16 + Math.random() * 20 });
+        }
+
+        function frame(now) {
+            const dt = Math.min(0.05, (now - last) / 1000); last = now;
+            const p = Math.min(1, (now - t0) / DURATION);
+            const th = -0.04 + p * 1.0;
+            for (let i = 0, k = 0; i < field.length; i++, k += 4) {
+                const d = field[i] - th;
+                if (d < 0) { m[k + 3] = 255; o[k + 3] = 0; continue; }          // brûlé : on gommera ce pixel
+                m[k + 3] = 0;
+                if (d < 0.02) {                                     // le front du feu : braise jaune/orange
+                    const t = d / 0.02;
+                    o[k] = 255; o[k + 1] = 210 - 120 * t; o[k + 2] = 80 - 60 * t; o[k + 3] = 255;
+                } else if (d < 0.07) {                              // papier carbonisé
+                    const t = (d - 0.02) / 0.05;
+                    o[k] = 30; o[k + 1] = 14; o[k + 2] = 8; o[k + 3] = 255 * (1 - t * t);
+                } else if (d < 0.12) {                              // léger brunissement avant le feu
+                    const t = (d - 0.07) / 0.05;
+                    o[k] = 60; o[k + 1] = 28; o[k + 2] = 10; o[k + 3] = 110 * (1 - t);
+                } else { o[k + 3] = 0; }
+            }
+            mg.putImageData(maskD, 0, 0); og.putImageData(ovD, 0, 0);
+            g.globalCompositeOperation = 'source-over';
+            g.clearRect(0, 0, cv.width, cv.height);
+            g.save(); g.beginPath();
+            if (g.roundRect) { g.roundRect(M, M, cw, ch, 16); } else { g.rect(M, M, cw, ch); }
+            g.clip(); g.drawImage(zoomImg, M, M, cw, ch); g.restore();
+            g.globalCompositeOperation = 'destination-out'; g.drawImage(maskC, M, M);
+            g.globalCompositeOperation = 'source-atop'; g.drawImage(ovC, M, M);
+            g.globalCompositeOperation = 'source-over';
+
+            // particules : on en fait naître là où le feu avance
+            if (p < 1) {
+                for (let tries = 0, made = 0; tries < 160 && made < 3; tries++) {
+                    const x = Math.floor(Math.random() * cw), y = Math.floor(Math.random() * ch), i = y * cw + x, d = field[i] - th;
+                    if (d >= 0 && d < 0.02 ) {
+                        const r = Math.random();
+                        spawn(r < 0.45 ? 'flame' : r < 0.8 ? 'ember' : 'smoke', M + x, M + y); made++;
+                    }
+                }
+            }
+            for (let j = parts.length - 1; j >= 0; j--) {
+                const q = parts[j]; q.age += dt;
+                const u = q.age / q.life;
+                if (u >= 1) { parts.splice(j, 1); continue; }
+                q.x += q.vx * dt; q.y += q.vy * dt;
+                if (q.kind === 'flame') {
+                    const r = q.size * (1 - u * 0.6);
+                    const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+                    gr.addColorStop(0, 'rgba(255,235,150,' + (0.55 * (1 - u)) + ')'); gr.addColorStop(0.5, 'rgba(255,120,20,' + (0.4 * (1 - u)) + ')'); gr.addColorStop(1, 'rgba(200,30,0,0)');
+                    g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath(); g.arc(q.x, q.y, r, 0, 6.3); g.fill();
+                } else if (q.kind === 'ember') {
+                    g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,' + Math.floor(120 + 100 * (1 - u)) + ',40,' + (1 - u) + ')';
+                    g.beginPath(); g.arc(q.x, q.y, q.size * (1 - u * 0.5), 0, 6.3); g.fill();
+                } else {
+                    const r = q.size * (0.6 + u);
+                    const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+                    gr.addColorStop(0, 'rgba(40,36,34,' + (0.28 * Math.sin(u * Math.PI)) + ')'); gr.addColorStop(1, 'rgba(40,36,34,0)');
+                    g.globalCompositeOperation = 'source-over'; g.fillStyle = gr; g.beginPath(); g.arc(q.x, q.y, r, 0, 6.3); g.fill();
+                }
+            }
+            g.globalCompositeOperation = 'source-over';
+            if (p < 1 || parts.length > 0) { window.requestAnimationFrame(frame); }
+            else { window.location.href = href; }                  // fini : on va sur la route de suppression
+        }
+        window.requestAnimationFrame(frame);
+    }
+
+    // Confirmation avant de supprimer, puis la carte brûle et on passe sur del-card
+    document.getElementById('zoom-delete').addEventListener('click', function (event) {
+        event.preventDefault();
+        if (!window.confirm('Supprimer cette carte ?')) { return; }
+        burnAndGo(this.href);
     });
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') { closeZoom(); }
+        if (event.key === 'Escape' && !burning) { closeZoom(); }
     });
 
     // Utilisé par la scène 3D
-    window.Binder = {
+    const api = {
         openCard: openZoom,
         isZoomOpen: zoomIsOpen
     };
+    window.Binder = api;
 })();
