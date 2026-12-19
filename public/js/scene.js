@@ -11,6 +11,8 @@ import { RoomEnvironment } from './jsm/environments/RoomEnvironment.js';
 import { makeMaterials, BUILDERS, W, H, T, C, SPINE_X } from './models.js';
 import { createReader } from './reader.js';
 import { createProps } from './props.js';
+import { createCats } from './cats.js';
+import { createArcade, engraving, KONAMI } from './arcade.js';
 
 const root = document.documentElement;
 const canvas = document.getElementById('scene');
@@ -215,8 +217,20 @@ scene.add(caseG);
 const props = createProps({ scene, camera, flame, candleLight, scroll: parts.scroll });
 [parts.die, parts.dieRed, die3].forEach((d) => props.add(d, 'dice'));
 coinGroups.forEach((g) => props.add(g, 'coins'));
+props.setObstacles(() => (arcade.visible ? [[arcade.group.position.x, arcade.group.position.z, 1.0]] : []));
 props.add(candle, 'candle'); props.add(parts.mug, 'mug'); props.add(parts.bottle, 'bottle');
 props.add(parts.barrel, 'barrel'); props.add(parts.inkwell, 'inkwell');
+
+// Carte qui brûle (suppression), console cachée (code Konami gravé dans la table), chats du tonneau
+const arcade = createArcade({ scene, camera, loader });
+const engraved = engraving();
+engraved.position.set(2.7, 0.006, 3.2);
+engraved.rotation.y = 0.04;
+scene.add(engraved);
+let cats = null;
+createCats({ scene, camera, loader, barrel: parts.barrel })
+    .then((c) => { cats = c; if (c) { props.setAction('barrel', () => c.barrelClick()); } })
+    .catch(() => {});
 
 // Classeur
 const binder = parts.binder;
@@ -351,16 +365,18 @@ function frame(now) {
         openAmt = Math.min(1, openAmt + dt / 2.2);
         if (openAmt >= 1) { state = 'reading'; closeBtn.classList.add('show'); }
     }
+    if (state === 'rewinding' && !reader.busy) { state = 'closing'; }   // les pages sont revenues au début : la couverture peut se fermer
     if (state === 'closing') {
         openAmt = Math.max(0, openAmt - dt / 2.0);
-        reader.state.ft = reader.state.turned * openAmt;       // les pages se referment avec le classeur
-        if (openAmt <= 0) { state = 'idle'; reader.state.turned = 0; reader.state.ft = 0; }
+        if (openAmt <= 0) { state = 'idle'; }
     }
-    if (state === 'opening' || state === 'reading' || state === 'closing') { applyOpen(openAmt); }
+    if (state === 'opening' || state === 'reading' || state === 'rewinding' || state === 'closing') { applyOpen(openAmt); }
     if (state === 'idle' || state === 'intro') { applyOpen(0); layout(Math.min(t, INTRO)); }
     camera.position.x += mx * 0.3 * (state === 'reading' ? 0.5 : 1);
     camera.position.y += my * -0.18;
     props.update(dt);
+    arcade.update(dt);
+    if (cats) { cats.update(dt); }
     reader.update(sec);
     camera.lookAt(look);
     renderer.render(scene, camera);
@@ -374,19 +390,25 @@ function aim(event) {
     pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
     ray.setFromCamera(pointer, camera);
 }
-function overBinder(event) { aim(event); return ray.intersectObject(binder, true).length > 0; }
+// Three.js compte aussi les objets cachés (visible = false) dans un clic : on ne garde que ceux qui sont vraiment affichés
+function isShown(o) { for (let p = o; p; p = p.parent) { if (!p.visible) { return false; } } return true; }
+function overBinder(event) { aim(event); return ray.intersectObject(binder, true).some((h) => isShown(h.object)); }
 function overPage(event) {
     aim(event);
     const hit = ray.intersectObjects(reader.pickables(), false)[0];
     return hit ? hit.object : null;
 }
 let busyCard = false;
+
 const zoomOpen = () => busyCard || (window.Binder && window.Binder.isZoomOpen());
 
 canvas.addEventListener('pointermove', (e) => {
     mx = (e.clientX / window.innerWidth - 0.5) * 2;
     my = (e.clientY / window.innerHeight - 0.5) * 2;
-    if (state === 'idle') { canvas.style.cursor = (overBinder(e) || props.pick(e)) ? 'pointer' : 'default'; }
+    if (state === 'idle') {
+        aim(e);
+        canvas.style.cursor = (overBinder(e) || props.pick(e) || (cats && cats.hover(e)) || arcade.hover(ray)) ? 'pointer' : 'default';
+    }
     if (state === 'reading' && !zoomOpen()) {
         const o = overPage(e);
         reader.setHover(o && o.userData.kind === 'card' ? o : null);
@@ -396,6 +418,8 @@ canvas.addEventListener('pointermove', (e) => {
 
 canvas.addEventListener('click', (e) => {
     if (state === 'intro') { startTime -= INTRO; return; }
+    if (state === 'idle' && cats && cats.click(e)) { return; }
+    if (state === 'idle') { aim(e); if (arcade.click(e, ray)) { return; } }
     if (state === 'idle' && overBinder(e)) { openBinder(); return; }
     if (state === 'idle' && props.click(e)) { return; }
     if (state === 'reading' && !zoomOpen()) {
@@ -410,9 +434,22 @@ canvas.addEventListener('click', (e) => {
             card.visible = false;
             busyCard = false;
             window.Binder.openCard(card.userData.pocket, rect, function () {
-                card.visible = true; reader.slide(card, 0);               // et elle rentre dans sa pochette
+                card.visible = true;
+                reader.slide(card, 0);                                    // elle rentre dans sa pochette
             });
         }, 520);
+    }
+});
+
+// Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A (gravé dans le bois de la table)
+let konamiPos = 0;
+window.addEventListener('keydown', (e) => {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === KONAMI[konamiPos]) {
+        konamiPos++;
+        if (konamiPos === KONAMI.length) { konamiPos = 0; arcade.toggle(); }
+    } else {
+        konamiPos = key === KONAMI[0] ? 1 : 0;
     }
 });
 
@@ -432,8 +469,8 @@ function openBinder() {
 
 function closeBinder() {
     if (state !== 'reading' || reader.busy || zoomOpen()) { return; }
-    state = 'closing';
-   
+    // Si on est sur une autre page que la première, on tourne d'abord les pages jusqu'au début
+    state = reader.turnTo(0) ? 'rewinding' : 'closing';
     closeBtn.classList.remove('show');
     reader.setHover(null);
 }
@@ -441,11 +478,3 @@ closeBtn.addEventListener('click', closeBinder);
 
 startTime = performance.now() / 1000;
 requestAnimationFrame(frame);
-window.__scene = {
-    scene,
-    props,
-    screenOf(name) { const o = { die: parts.die, coin: coinGroups[0], candle, mug: parts.mug, bottle: parts.bottle, scroll: parts.scroll, ink: parts.inkwell, barrel: parts.barrel }[name]; const v = new THREE.Vector3(); new THREE.Box3().setFromObject(o).getCenter(v); v.project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
-    get state() { return state; }, skip() { startTime -= INTRO; }, reader,
-    cardRect(i) { const c = reader.pickables().filter((o) => o.userData.kind === 'card')[i]; return c ? reader.screenRect(c, camera) : null; },
-    cornerRect() { const c = reader.pickables().find((o) => o.userData.kind === 'corner' && o.userData.dir === 1); if (!c) { return null; } const v = new THREE.Vector3(0.08, 0, -0.08); c.localToWorld(v); v.project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; }
-};
