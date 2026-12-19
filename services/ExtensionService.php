@@ -41,6 +41,16 @@ class ExtensionService
     }
 
     /**
+     * Ajoute une extension en base.
+     * Retourne true si l'extension a bien été ajoutée.
+     */
+    public function addExtension(array $data): bool
+    {
+        $extension = $this->createExtension($data);
+        return $this->extensionDAO->createExtension($extension) > 0;
+    }
+
+    /**
      * Crée un objet Extension à partir d'une ligne de la base.
      */
     private function createExtension(array $data): Extension

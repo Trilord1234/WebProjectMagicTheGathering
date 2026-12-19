@@ -104,11 +104,25 @@ class CardController
 
     /**
      * Affiche le formulaire d'ajout d'une extension.
+     * Le message sert à afficher une erreur au-dessus du formulaire.
      */
-    public function displayAddExtension(): void
+    public function displayAddExtension(?string $message = null): void
     {
         echo $this->templates->render('add-extension.twig', [
             'title' => 'Ajouter une extension',
+            'message' => $message,
         ]);
+    }
+
+    /**
+     * Ajoute l'extension puis affiche l'accueil avec un message.
+     */
+    public function addExtension(array $data): void
+    {
+        $created = $this->extensionService->addExtension($data);
+        $message = $created
+            ? new Message("L'extension a bien été ajoutée.", Message::COLOR_SUCCESS, 'Succès')
+            : new Message("L'extension n'a pas pu être ajoutée.", Message::COLOR_ERROR, 'Erreur');
+        $this->mainController->index($message);
     }
 }

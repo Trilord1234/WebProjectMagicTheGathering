@@ -29,4 +29,16 @@ class ExtensionDAO extends BasePDODAO
         }
         return $row;
     }
+
+    /**
+     * Ajoute une extension en base.
+     * Retourne le nombre de lignes ajoutées (1 si tout s'est bien passé).
+     */
+    public function createExtension(Extension $extension): int
+    {
+        return $this->execRequest(
+            'INSERT INTO extensions (name, code) VALUES (?, ?)',
+            [$extension->getName(), $extension->getCode()]
+        )->rowCount();
+    }
 }
