@@ -2,6 +2,7 @@
 
 namespace services;
 
+use PDOException;
 use exceptions\ExtensionNotFoundException;
 use models\Extension;
 use models\ExtensionDAO;
@@ -12,10 +13,12 @@ use models\ExtensionDAO;
 class ExtensionService
 {
     private ExtensionDAO $extensionDAO;
+    private LogService $logService;
 
     public function __construct()
     {
         $this->extensionDAO = new ExtensionDAO();
+        $this->logService = new LogService();
     }
 
     /**
@@ -46,8 +49,17 @@ class ExtensionService
      */
     public function addExtension(array $data): bool
     {
-        $extension = $this->createExtension($data);
-        return $this->extensionDAO->createExtension($extension) > 0;
+        $name = $data['name'] ?? '?';
+        try {
+            $created = $this->extensionDAO->createExtension($this->createExtension($data)) > 0;
+        } catch (PDOException $e) {
+            $this->logService->log(LogService::CREATE, LogService::FAILURE, "extension \"$name\" : " . $e->getMessage());
+            return false;
+        }
+
+        $status = $created ? LogService::SUCCESS : LogService::FAILURE;
+        $this->logService->log(LogService::CREATE, $status, "extension \"$name\"");
+        return $created;
     }
 
     /**
