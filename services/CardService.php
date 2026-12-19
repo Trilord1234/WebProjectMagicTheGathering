@@ -51,6 +51,15 @@ class CardService
         $card->setId(UUID::uuid7());
         return $this->cardDAO->createCard($card) > 0;
     }
+    
+    /**
+     * Supprime une carte.
+     * Retourne true si une carte a bien été supprimée.
+     */
+    public function deleteCard(string $id): bool
+    {
+        return $this->cardDAO->deleteCard($id) > 0;
+    }
 
     /**
      * Crée un objet Card à partir d'une ligne de la base.

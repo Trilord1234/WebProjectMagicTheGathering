@@ -51,7 +51,7 @@ class Router
             '' => new RouteIndex('', $this->ctrlList['main']),
             'add-card' => new RouteAddCard('add-card', $this->ctrlList['card']),
             'edit-card' => new RouteEditCard('edit-card', $this->ctrlList['card']),
-            'del-card' => new RouteDelCard('del-card', $this->ctrlList['main']),
+            'del-card' => new RouteDelCard('del-card', $this->ctrlList['card']),
             'add-card-extension' => new RouteAddExtension('add-card-extension', $this->ctrlList['card']),
             'logs' => new RouteLogs('logs', $this->ctrlList['main']),
             'login' => new RouteLogin('login', $this->ctrlList['main']),

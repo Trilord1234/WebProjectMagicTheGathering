@@ -42,6 +42,21 @@ class CardController
     }
 
     /**
+     * Supprime la carte puis affiche l'accueil avec un message.
+     * Sans id, rien n'est supprimé et le message l'indique.
+     */
+    public function deleteCardAndIndex(?string $id = null): void
+    {
+        if ($id === null) {
+            $message = "Aucune carte à supprimer.";
+        } else {
+            $deleted = $this->cardService->deleteCard($id);
+            $message = $deleted ? 'La carte a bien été supprimée.' : "La carte n'a pas pu être supprimée.";
+        }
+        $this->mainController->index($message);
+    }
+    
+    /**
      * Affiche le formulaire d'ajout d'une extension.
      */
     public function displayAddExtension(): void

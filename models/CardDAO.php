@@ -29,7 +29,7 @@ class CardDAO extends BasePDODAO
         }
         return $row;
     }
-    
+
     /**
      * Insère une carte dans la base.
      * Retourne le nombre de lignes ajoutées (1 si tout s'est bien passé).
@@ -55,5 +55,14 @@ class CardDAO extends BasePDODAO
             ]
         );
         return $stmt->rowCount();
+    }
+    
+    /**
+     * Supprime une carte à partir de son id.
+     * Retourne le nombre de lignes supprimées (0 si l'id n'existe pas).
+     */
+    public function deleteCard(string $id): int
+    {
+        return $this->execRequest('DELETE FROM card WHERE id = ?', [$id])->rowCount();
     }
 }
