@@ -284,6 +284,17 @@ export function createReader(M, binder, cover) {
         return true;
     }
 
+    // Tourne plusieurs feuilles d'un coup pour revenir à une page donnée (utilisé à la fermeture du classeur)
+    function turnTo(target) {
+        if (state.anim) { return false; }
+        const to = clamp(target, 0, n);
+        if (to === state.turned) { return false; }
+        const steps = Math.abs(to - state.turned);
+        state.anim = { from: state.ft, to, start: performance.now() / 1000, dur: 0.7 + 0.25 * steps };
+        state.turned = to;
+        return true;
+    }
+
     let lastSec = 0;
     function update(sec) {
         const dt = Math.min(0.3, Math.max(0, sec - lastSec)); lastSec = sec;
@@ -333,7 +344,7 @@ export function createReader(M, binder, cover) {
 
     layout();
     return {
-        group, leaves, state, n, update, turn, pickables, screenRect, layout,
+        group, leaves, state, n, update, turn, turnTo, pickables, screenRect, layout,
         setOpen(o) { state.open = o; },
         setHover(card) { state.hover = card; },
         slide(card, to) { card.userData.slideTarget = to; },
