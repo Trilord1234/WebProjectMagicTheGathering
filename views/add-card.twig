@@ -8,6 +8,10 @@
         <p class="card-id">Carte : {{ cardId }}</p>
     {% endif %}
 
+    {% if message %}
+        <p class="form-error" role="alert">{{ message }}</p>
+    {% endif %}
+
     <form class="card-form" method="post" action="index.php?action=add-card">
         <label for="name">Nom de la carte</label>
         <input type="text" id="name" name="name" required>
@@ -20,10 +24,10 @@
 
         <label for="rarity">Rareté</label>
         <select id="rarity" name="rarity" required>
-            <option value="common">Commune</option>
-            <option value="uncommon">Peu commune</option>
-            <option value="rare">Rare</option>
-            <option value="mythic">Mythique</option>
+            <option value="Common">Commune</option>
+            <option value="Uncommon">Peu commune</option>
+            <option value="Rare">Rare</option>
+            <option value="Mythic">Mythique</option>
         </select>
 
         <label for="textbox">Texte de la carte</label>
@@ -45,7 +49,7 @@
         <input type="text" id="illustrator" name="illustrator">
 
         <label for="url_img">Adresse de l'image</label>
-        <input type="text" id="url_img" name="url_img">
+        <input type="text" id="url_img" name="url_img" required>
 
         <button type="submit">Enregistrer</button>
     </form>

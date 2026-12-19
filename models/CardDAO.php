@@ -29,4 +29,31 @@ class CardDAO extends BasePDODAO
         }
         return $row;
     }
+    
+    /**
+     * Insère une carte dans la base.
+     * Retourne le nombre de lignes ajoutées (1 si tout s'est bien passé).
+     */
+    public function createCard(Card $card): int
+    {
+        $stmt = $this->execRequest(
+            'INSERT INTO card (id, name, cost, types, flavortext, textbox, rarity, power, toughness, extension, illustrator, url_img)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $card->getId(),
+                $card->getName(),
+                $card->getCost(),
+                $card->getTypes(),
+                $card->getFlavortext(),
+                $card->getTextbox(),
+                $card->getRarity(),
+                $card->getPower(),
+                $card->getToughness(),
+                $card->getExtension(),
+                $card->getIllustrator(),
+                $card->getUrlImg(),
+            ]
+        );
+        return $stmt->rowCount();
+    }
 }

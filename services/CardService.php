@@ -2,6 +2,7 @@
 
 namespace services;
 
+use helpers\UUID;
 use exceptions\CardNotFoundException;
 use models\Card;
 use models\CardDAO;
@@ -38,6 +39,17 @@ class CardService
     public function getByID(string $id): Card
     {
         return $this->createCard($this->cardDAO->getByID($id));
+    }
+
+    /**
+     * Ajoute une carte en base avec un nouvel id.
+     * Retourne true si la carte a bien été ajoutée.
+     */
+    public function addCard(array $data): bool
+    {
+        $card = $this->createCard($data);
+        $card->setId(UUID::uuid7());
+        return $this->cardDAO->createCard($card) > 0;
     }
 
     /**
