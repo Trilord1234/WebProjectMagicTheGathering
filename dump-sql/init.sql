@@ -2,7 +2,17 @@ CREATE DATABASE IF NOT EXISTS `mtg_collection` CHARACTER SET utf8mb4 COLLATE utf
 USE `mtg_collection`;
 SET NAMES utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `card` (
+DROP TABLE IF EXISTS `card`;
+DROP TABLE IF EXISTS `extensions`;
+
+CREATE TABLE `extensions` (
+    `id` INT NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(150) NOT NULL,
+    `code` VARCHAR(20) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `card` (
     `id` CHAR(36) NOT NULL,
     `name` VARCHAR(255) NOT NULL,
     `cost` VARCHAR(100) NOT NULL,
@@ -12,11 +22,19 @@ CREATE TABLE IF NOT EXISTS `card` (
     `rarity` VARCHAR(50) NOT NULL,
     `power` INT NULL,
     `toughness` INT NULL,
-    `extension` VARCHAR(100) NOT NULL,
+    `extension` INT NOT NULL,
     `illustrator` VARCHAR(150) NULL,
     `url_img` VARCHAR(500) NOT NULL,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    CONSTRAINT `fk_card_extension` FOREIGN KEY (`extension`) REFERENCES `extensions` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `extensions` (`id`, `name`, `code`) VALUES
+(1, 'Unglued', 'ugl'),
+(2, 'Marvel''s Spider-Man', 'spm'),
+(3, 'Secret Lair Drop', 'sld'),
+(4, 'Tenth Edition', '10e'),
+(5, 'Magic 2010', 'm10');
 
 INSERT INTO `card` (
     `id`,
@@ -31,6 +49,7 @@ INSERT INTO `card` (
     `extension`,
     `illustrator`,
     `url_img`
+    
 ) VALUES
 (
     '01a25580-bd6f-7ec4-88f7-8b1868b38489',
@@ -42,7 +61,7 @@ INSERT INTO `card` (
     'Rare',
     NULL,
     NULL,
-    'Unglued',
+    1,
     'Randy Elliott',
     'https://gatherer-static.wizards.com/Cards/medium/2BB7E5C60CB831ADF56D46F2C0BA1B5BCF96A7B25DD667A343689563591E1484.webp'
 ),
@@ -56,7 +75,7 @@ INSERT INTO `card` (
     'Common',
     2,
     3,
-    'SPM',
+    2,
     'Zoltan Boros',
     'https://gatherer-static.wizards.com/Cards/medium/A0E86EEAD0CB5E38FD88855176CF70DEC6AB915F62DDA7B3380C84ACC27CE8D4.webp'
 );
