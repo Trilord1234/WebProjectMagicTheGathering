@@ -17,9 +17,12 @@ class LogService
 
     private string $logDir;
 
-    public function __construct()
+    /**
+     * @param string|null $logDir dossier des logs (par défaut : logs/ à la racine, un autre dossier sert aux tests)
+     */
+    public function __construct(?string $logDir = null)
     {
-        $this->logDir = __DIR__ . '/../logs/';
+        $this->logDir = rtrim($logDir ?? __DIR__ . '/../logs', '/\\') . '/';
     }
 
     /**
