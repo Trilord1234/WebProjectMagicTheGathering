@@ -12,6 +12,16 @@
 
     function say(text) { status.textContent = text; }
 
+    // Ajoute au message un lien vers la page "Ajouter une extension", déjà remplie avec le nom et le code
+    function offerExtension(card) {
+        var link = document.createElement('a');
+        link.href = 'index.php?action=add-card-extension&name=' + encodeURIComponent(card.set_name || '') + '&code=' + encodeURIComponent(card.set || '');
+        link.textContent = 'Ajouter l\'extension « ' + (card.set_name || card.set) + ' »';
+        status.appendChild(document.createTextNode(' '));
+        status.appendChild(link);
+        status.appendChild(document.createTextNode(' (puis reviens ici refaire l\'import).'));
+    }
+
     // Met un nom sous la forme d'une fin de lien Gatherer : "Skyclave Basilica" -> "skyclave-basilica"
     function slugify(name) {
         return String(name).toLowerCase().replace(/['’,.!?:]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -92,9 +102,10 @@
             });
         }
         if (!found) {
-            warnings.push('L\'extension « ' + card.set_name + ' » (' + String(card.set).toUpperCase() + ') n\'existe pas encore sur le site : ajoute-la d\'abord avec « Ajouter une extension », puis choisis-la ici.');
+            warnings.push('L\'extension « ' + card.set_name + ' » (' + String(card.set).toUpperCase() + ') n\'existe pas encore sur le site.');
         }
         say('Carte récupérée : ' + (face.name || card.name) + '. Vérifie les champs, puis enregistre. ' + warnings.join(' '));
+        if (!found && select) { offerExtension(card); }
     }
 
     function run() {

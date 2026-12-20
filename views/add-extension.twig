@@ -11,10 +11,10 @@
     
     <form class="card-form" method="post" action="index.php?action=add-card-extension">
         <label for="ext-name">Nom complet de l'extension</label>
-        <input type="text" id="ext-name" name="name" required>
+        <input type="text" id="ext-name" name="name" value="{{ name }}" required>
 
         <label for="ext-code">Code de l'extension (ex. KHM)</label>
-        <input type="text" id="ext-code" name="code" maxlength="10" required>
+        <input type="text" id="ext-code" name="code" maxlength="10" value="{{ code }}" required>
 
         <p class="form-help">
             Les icônes des extensions se trouvent sur
