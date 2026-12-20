@@ -303,6 +303,10 @@ let state = 'intro';           // intro -> idle <-> opening/reading/closing
 let openAmt = 0, lastSec = 0;
 let mx = 0, my = 0;
 const look = new THREE.Vector3();
+// Pendant une partie sur la console, la caméra s'approche de l'écran (arcade:start) puis revient (arcade:stop)
+let arcadeWanted = false, arcadeZoom = 0;
+document.addEventListener('arcade:start', () => { arcadeWanted = true; });
+document.addEventListener('arcade:stop', () => { arcadeWanted = false; });
 
 // Place le classeur selon l'avancement de l'introduction (t) puis selon son ouverture (o)
 function layout(t) {
@@ -372,8 +376,15 @@ function frame(now) {
     }
     if (state === 'opening' || state === 'reading' || state === 'rewinding' || state === 'closing') { applyOpen(openAmt); }
     if (state === 'idle' || state === 'intro') { applyOpen(0); layout(Math.min(t, INTRO)); }
-    camera.position.x += mx * 0.3 * (state === 'reading' ? 0.5 : 1);
-    camera.position.y += my * -0.18;
+    arcadeZoom = clamp(arcadeZoom + (arcadeWanted && state === 'idle' ? dt : -dt) / 1.2, 0, 1);
+    if (arcadeZoom > 0) {
+        const e = ease(arcadeZoom);
+        camera.position.lerp(arcade.camPos(camera.aspect), e);
+        look.lerp(arcade.camLook(), e);
+    }
+    const still = 1 - ease(arcadeZoom);                                    // la souris ne fait plus bouger la caméra pendant une partie
+    camera.position.x += mx * 0.3 * (state === 'reading' ? 0.5 : 1) * still;
+    camera.position.y += my * -0.18 * still;
     props.update(dt);
     arcade.update(dt);
     if (cats) { cats.update(dt); }
@@ -418,6 +429,7 @@ canvas.addEventListener('pointermove', (e) => {
 
 canvas.addEventListener('click', (e) => {
     if (state === 'intro') { startTime -= INTRO; return; }
+    if (arcade.playing) { aim(e); arcade.gameClick(ray); return; }          // pendant une partie, seul le bouton Quitter de l'écran répond
     if (state === 'idle' && cats && cats.click(e)) { return; }
     if (state === 'idle') { aim(e); if (arcade.click(e, ray)) { return; } }
     if (state === 'idle' && overBinder(e)) { openBinder(); return; }
@@ -454,6 +466,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+    if (arcade.playing) { return; }
     if (state === 'idle' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBinder(); }
     if (state === 'reading' && !zoomOpen()) {
         if (e.key === 'ArrowRight') { reader.turn(1); }
