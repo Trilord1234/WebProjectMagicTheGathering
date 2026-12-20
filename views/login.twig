@@ -1,7 +1,16 @@
 {% extends "base.twig" %}
-
 {% block title %}Connexion{% endblock %}
-
 {% block maincontent %}
-    <h1>Connexion</h1>
+    <section class="construction">
+        <h1>Connexion</h1>
+        <p class="construction-text">Page en construction : l'authentification arrive bientôt. Les chats s'en occupent !</p>
+        <div class="construction-stage">
+            <canvas id="construction-scene" role="img" aria-label="Trois chats en casque de chantier travaillent sous un panneau En construction, jusqu'à ce que Kevin fasse une bêtise"></canvas>
+            <div id="construction-fade" aria-hidden="true"><p id="construction-fade-text"></p></div>
+        </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+    <script type="importmap">{ "imports": { "three": "./public/js/three.module.js" } }</script>
+    <script type="module" src="public/js/construction.js"></script>
 {% endblock %}
