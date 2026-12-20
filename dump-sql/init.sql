@@ -34,7 +34,9 @@ INSERT INTO `extensions` (`id`, `name`, `code`) VALUES
 (2, 'Marvel''s Spider-Man', 'spm'),
 (3, 'Secret Lair Drop', 'sld'),
 (4, 'Tenth Edition', '10e'),
-(5, 'Magic 2010', 'm10');
+(5, 'Magic 2010', 'm10'),
+(6, 'Zendikar Rising', 'znr'),
+(7, 'Vintage Masters', 'vma');
 
 INSERT INTO `card` (
     `id`,
@@ -78,4 +80,49 @@ INSERT INTO `card` (
     2,
     'Zoltan Boros',
     'https://gatherer-static.wizards.com/Cards/medium/A0E86EEAD0CB5E38FD88855176CF70DEC6AB915F62DDA7B3380C84ACC27CE8D4.webp'
+),
+(
+    '669af370-01ec-437d-a0ed-d663250c10cc',
+    'Skyclave Basilica',
+    '',
+    'Land',
+    '"As points of no return go, it is quite epic." —Aelah, expedition cleric',
+    'This land enters tapped.
+{T}: Add {W}.',
+    'Uncommon',
+    NULL,
+    NULL,
+    6,
+    'Johannes Voss',
+    'https://cards.scryfall.io/normal/back/0/1/014027c4-7f9d-4096-b308-ea4be574c0d4.jpg?1783929412'
+),
+(
+    '51159ca4-7727-415b-8f09-e8515f832f3e',
+    'Black Lotus',
+    '{0}',
+    'Artifact',
+    NULL,
+    '{T}, Sacrifice this artifact: Add three mana of any one color.',
+    'Bonus',
+    NULL,
+    NULL,
+    7,
+    'Chris Rahn',
+    'https://cards.scryfall.io/normal/front/b/d/bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd.jpg?1783939332'
+),
+(
+    'cbc08491-5cf3-478f-ade2-a3f586f23bc7',
+    'Elspeth Tirel (Miku, Divine Diva)',
+    '{3}{W}{W}',
+    'Legendary Planeswalker - Elspeth',
+    NULL,
+    '+2: You gain 1 life for each creature you control.
+−2: Create three 1/1 white Soldier creature tokens.
+−5: Destroy all other permanents except for lands and tokens.',
+    'Mythic',
+    NULL,
+    NULL,
+    3,
+    '風間雷太/RAITA KAZAMA',
+    'https://cards.scryfall.io/normal/front/9/5/95d3a061-03b4-4004-8a6c-4374513de17a.jpg?1783909223'
 );
