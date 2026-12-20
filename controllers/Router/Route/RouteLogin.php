@@ -5,6 +5,9 @@ namespace controllers\Router\Route;
 use controllers\MainController;
 use controllers\Router\Route;
 
+/**
+ * Route "login" : affiche la page de connexion.
+ */
 class RouteLogin extends Route
 {
     private MainController $controller;

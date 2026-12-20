@@ -47,7 +47,7 @@ final class CardTest extends TestCase
         $this->assertSame('{2}{G}', $card->getCost());
         $this->assertSame(2, $card->getPower());
         $this->assertSame(3, $card->getToughness());
-        $this->assertSame('SPM', $card->getExtension());
+        $this->assertSame('spm', $card->getExtension()->getCode());
     }
 
     public function testGetNonExistentID(): void

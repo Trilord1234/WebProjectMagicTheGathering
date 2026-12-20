@@ -4,6 +4,11 @@
 
 {% block maincontent %}
     <h1>Ajouter une extension</h1>
+
+    {% if message %}
+        <p class="form-error" role="alert">{{ message }}</p>
+    {% endif %}
+    
     <form class="card-form" method="post" action="index.php?action=add-card-extension">
         <label for="ext-name">Nom complet de l'extension</label>
         <input type="text" id="ext-name" name="name" required>

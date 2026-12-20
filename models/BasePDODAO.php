@@ -15,8 +15,10 @@ abstract class BasePDODAO
 
     /**
      * Exécute une requête SQL, préparée si des paramètres sont fournis.
+     * @param array<int, mixed>|null $params valeurs qui remplacent les "?" de la requête
+     * @throws \PDOException si la requête échoue
      */
-    protected function execRequest(string $sql, ?array $params = null): PDOStatement|false
+    protected function execRequest(string $sql, ?array $params = null): PDOStatement
     {
         if ($params === null) {
             return $this->getDB()->query($sql);

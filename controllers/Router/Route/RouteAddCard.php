@@ -6,6 +6,9 @@ use Exception;
 use controllers\CardController;
 use controllers\Router\Route;
 
+/**
+ * Route "add-card" : affiche le formulaire d'ajout (GET) et enregistre la carte (POST).
+ */
 class RouteAddCard extends Route
 {
     private CardController $controller;
@@ -37,7 +40,7 @@ class RouteAddCard extends Route
                 // Un champ vide devient null, sinon un nombre entier
                 'power' => $power === '' ? null : (int) $power,
                 'toughness' => $toughness === '' ? null : (int) $toughness,
-                'extension' => $this->getParam($params, 'extension', false),
+                'extension' => intval($this->getParam($params, 'extension', false)),
                 'illustrator' => $this->getParam($params, 'illustrator'),
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];
