@@ -6,6 +6,9 @@ use Exception;
 use controllers\CardController;
 use controllers\Router\Route;
 
+/**
+ * Route "add-card-extension" : affiche le formulaire d'ajout (GET) et enregistre l'extension (POST).
+ */
 class RouteAddExtension extends Route
 {
     private CardController $controller;

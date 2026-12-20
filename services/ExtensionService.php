@@ -46,6 +46,7 @@ class ExtensionService
     /**
      * Ajoute une extension en base.
      * Retourne true si l'extension a bien été ajoutée.
+     * @param array<string, mixed> $data
      */
     public function addExtension(array $data): bool
     {
@@ -63,7 +64,8 @@ class ExtensionService
     }
 
     /**
-     * Crée un objet Extension à partir d'une ligne de la base.
+     * Crée un objet Extension à partir d'une ligne de la base ou d'un formulaire.
+     * @param array<string, mixed> $data
      */
     private function createExtension(array $data): Extension
     {

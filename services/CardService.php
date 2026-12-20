@@ -51,6 +51,7 @@ class CardService
     /**
      * Ajoute une carte en base avec un nouvel id.
      * Retourne true si la carte a bien été ajoutée (false si l'extension n'existe pas ou si la base refuse).
+     * @param array<string, mixed> $data
      */
     public function addCard(array $data): bool
     {
@@ -91,6 +92,7 @@ class CardService
      * Modifie une carte existante avec les nouvelles données.
      * @throws CardNotFoundException si l'id n'existe pas
      * @throws ExtensionNotFoundException si l'extension n'existe pas
+     * @param array<string, mixed> $data
      */
     public function editCard(array $data): void
     {
@@ -112,6 +114,7 @@ class CardService
      * Crée un objet Card à partir d'une ligne de la base ou d'un formulaire.
      * La base et les formulaires donnent l'id de l'extension : on le remplace par l'objet Extension.
      * @throws ExtensionNotFoundException si l'extension n'existe pas
+     * @param array<string, mixed> $data
      */
     private function createCard(array $data): Card
     {

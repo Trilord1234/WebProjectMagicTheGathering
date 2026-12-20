@@ -7,6 +7,9 @@ use helpers\Message;
 use services\CardService;
 use Twig\Environment;
 
+/**
+ * Contrôleur des pages générales : accueil, logs, connexion et erreurs.
+ */
 class MainController
 {
     private Environment $templates;
@@ -20,6 +23,10 @@ class MainController
         $this->logService = new LogService();
     }
 
+    /**
+     * Affiche l'accueil avec toutes les cartes.
+     * Le message (résultat d'une action) est affiché au-dessus du classeur.
+     */
     public function index(?Message $message = null): void
     {
         echo $this->templates->render('home.twig', [

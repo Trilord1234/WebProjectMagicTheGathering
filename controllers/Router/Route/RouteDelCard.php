@@ -6,6 +6,9 @@ use controllers\CardController;
 use controllers\Router\Route;
 use Exception;
 
+/**
+ * Route "del-card" : supprime la carte dont l'id est dans l'adresse.
+ */
 class RouteDelCard extends Route
 {
     private CardController $controller;

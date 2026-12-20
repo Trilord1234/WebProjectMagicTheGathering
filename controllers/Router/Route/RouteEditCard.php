@@ -6,6 +6,9 @@ use controllers\CardController;
 use controllers\Router\Route;
 use Exception;
 
+/**
+ * Route "edit-card" : affiche le formulaire de modification (GET) et enregistre les changements (POST).
+ */
 class RouteEditCard extends Route
 {
     private CardController $controller;
@@ -49,7 +52,8 @@ class RouteEditCard extends Route
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];
         } catch (Exception $e) {
-            $this->controller->displayAddCard('Le formulaire est incomplet.');
+            // Le formulaire de modification est réaffiché avec l'erreur
+            $this->controller->displayEditCard((string) ($params['id'] ?? ''), 'Le formulaire est incomplet.');
             return;
         }
 

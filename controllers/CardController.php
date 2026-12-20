@@ -9,6 +9,9 @@ use exceptions\CardNotFoundException;
 use services\CardService;
 use Twig\Environment;
 
+/**
+ * Contrôleur des cartes et des extensions : formulaires, ajout, modification et suppression.
+ */
 class CardController
 {
     private Environment $templates;
@@ -40,8 +43,9 @@ class CardController
 
     /**
      * Affiche le formulaire rempli avec les infos de la carte à modifier.
+     * Le message sert à afficher une erreur au-dessus du formulaire.
      */
-    public function displayEditCard(string $id): void
+    public function displayEditCard(string $id, ?string $message = null): void
     {
         try {
             $card = $this->cardService->getByID($id);
@@ -54,12 +58,13 @@ class CardController
             'title' => 'Modifier une carte',
             'card' => $card,
             'extensions' => $this->extensionService->getAll(),
-            'message' => null,
+            'message' => $message,
         ]);
     }
 
     /**
      * Ajoute la carte puis affiche l'accueil avec un message.
+     * @param array<string, mixed> $data
      */
     public function addCard(array $data): void
     {
@@ -73,6 +78,7 @@ class CardController
     /**
      * Supprime la carte puis affiche l'accueil avec un message.
      * Sans id, rien n'est supprimé et le message l'indique.
+     * @param array<string, mixed> $data
      */
     public function deleteCardAndIndex(?string $id = null): void
     {

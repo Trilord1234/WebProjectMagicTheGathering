@@ -5,6 +5,9 @@ namespace controllers\Router\Route;
 use controllers\MainController;
 use controllers\Router\Route;
 
+/**
+ * Route de l'accueil : affiche le classeur et ses cartes.
+ */
 class RouteIndex extends Route
 {
     private MainController $controller;

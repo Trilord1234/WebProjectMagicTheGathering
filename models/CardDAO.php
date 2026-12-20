@@ -11,6 +11,7 @@ class CardDAO extends BasePDODAO
 {
     /**
      * Retourne toutes les cartes sous forme de tableaux bruts.
+     * @return array<int, array<string, mixed>>
      */
     public function getAll(): array
     {
@@ -20,6 +21,7 @@ class CardDAO extends BasePDODAO
     /**
      * Retourne les données d'une carte à partir de son id.
      * @throws CardNotFoundException si aucune carte n'a cet id
+     * @return array<string, mixed>
      */
     public function getByID(string $id): array
     {

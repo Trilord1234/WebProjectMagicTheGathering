@@ -5,6 +5,9 @@ namespace controllers\Router\Route;
 use controllers\MainController;
 use controllers\Router\Route;
 
+/**
+ * Route "logs" : affiche les logs du mois choisi dans l'adresse (le plus récent par défaut).
+ */
 class RouteLogs extends Route
 {
     private MainController $controller;

@@ -11,6 +11,7 @@ class ExtensionDAO extends BasePDODAO
 {
     /**
      * Retourne toutes les extensions sous forme de tableaux bruts, triées par nom.
+     * @return array<int, array<string, mixed>>
      */
     public function getAll(): array
     {
@@ -20,6 +21,7 @@ class ExtensionDAO extends BasePDODAO
     /**
      * Retourne les données d'une extension à partir de son id.
      * @throws ExtensionNotFoundException si aucune extension n'a cet id
+     * @return array<string, mixed>
      */
     public function getByID(int $id): array
     {
