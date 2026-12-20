@@ -17,7 +17,7 @@ const TEXT = {
 };
 
 const RARITIES = [['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Mythic', 'Mythic'], ['Special', 'Special'], ['Bonus', 'Bonus']];
-const COLORS = [['W', '#f3ecc3', 'Blanc'], ['U', '#9cc4e8', 'Bleu'], ['B', '#8c7b83', 'Noir'], ['R', '#e88c6a', 'Rouge'], ['G', '#8fc297', 'Vert'], ['C', '#c9c1b8', 'Incolore']];
+const COLORS = [['W', '#f3ecc3', 'White'], ['U', '#9cc4e8', 'Blue'], ['B', '#8c7b83', 'Black'], ['R', '#e88c6a', 'Red'], ['G', '#8fc297', 'Green'], ['C', '#c9c1b8', 'Colorless']];
 const MAIN_TYPES = ['Planeswalker', 'Creature', 'Land', 'Artifact', 'Enchantment', 'Instant', 'Sorcery', 'Battle'];
 
 // Counts the cards by rarity, color and type (simple function, no drawing)
