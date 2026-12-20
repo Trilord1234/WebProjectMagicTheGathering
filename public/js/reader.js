@@ -5,6 +5,7 @@
 // =========================================================
 import * as THREE from 'three';
 import { W, H, T, C, SPINE_X } from './models.js';
+import { statsCanvas } from './stats.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (t) => t * t * (3 - 2 * t);
@@ -129,6 +130,15 @@ export function createReader(M, binder, cover) {
     const LEFT_SHIFT = 0.07;                             // petit jeu au centre, comme entre deux pages d'un livre
     const right = mkBlock(HX + PAGE_W / 2 + 0.002);
     const left = mkBlock(HX - LEFT_SHIFT - PAGE_W / 2 - 0.002);
+
+    // ----- Statistiques gravées sur la dernière page (le cuir de la couverture arrière) -----
+    const statsTexture = new THREE.CanvasTexture(statsCanvas(allItems, 800, Math.round(800 * PAGE_H / PAGE_W)));
+    statsTexture.colorSpace = THREE.SRGBColorSpace; statsTexture.anisotropy = 8;
+    const statsPanel = new THREE.Mesh(new THREE.PlaneGeometry(PAGE_W, PAGE_H).rotateX(-Math.PI / 2),
+        new THREE.MeshStandardMaterial({ map: statsTexture, transparent: true, roughness: 0.8 }));
+    statsPanel.position.set(HX + PAGE_W / 2, Y_BASE + 0.006, 0);
+    statsPanel.visible = false; statsPanel.raycast = () => {};
+    group.add(statsPanel);
 
     // ----- Feuilles souples -----
     const SEG = 16;                                       // la feuille est découpée en 16 bandes qui se plient
@@ -310,6 +320,7 @@ export function createReader(M, binder, cover) {
         right.scale.y = hr; right.position.y = Y_BASE + hr / 2; right.visible = hr > 0.015;
         left.scale.y = hl; left.position.y = Y_BASE + hl / 2; left.visible = hl > 0.015;
         const yR = Y_BASE + hr, yL = Y_BASE + hl;
+        statsPanel.visible = state.open > 0.02 && f > n - 0.02;            // seulement quand toutes les feuilles sont tournées
         const topRight = Math.floor(f + 1e-6), topLeft = Math.ceil(f - 1e-6) - 1;
         leaves.forEach((leaf, i) => {
             const p = clamp(f - i, 0, 1);
