@@ -13,7 +13,7 @@
         <nav class="log-months">
             {% for log in availableLogs %}
                 {% set isSelected = log.month == selectedMonth and log.year == selectedYear %}
-                <a href="index.php?action=logs&month={{ log.month }}&year={{ log.year }}"{{ isSelected ? ' class="active"' }}>
+                    <a href="index.php?action=logs&amp;month={{ log.month }}&amp;year={{ log.year }}"{{ isSelected ? ' class="active"' }}>
                     {{ monthNames[log.month - 1] }} {{ log.year }}
                 </a>
             {% endfor %}
