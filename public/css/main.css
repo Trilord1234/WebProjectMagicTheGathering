@@ -563,3 +563,12 @@ main#contenu h1 {
 .icon-btn.oval .ms {
     font-size: 1rem;
 }
+
+/* Champ de recherche : il reçoit la frappe mais reste invisible, le texte est gravé sur la couverture en 3D */
+.binder-search-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 200px;
+    opacity: 0;
+}

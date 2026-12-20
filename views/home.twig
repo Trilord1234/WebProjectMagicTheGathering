@@ -86,6 +86,8 @@
     <canvas id="scene" aria-hidden="true"></canvas>
     <div id="scene-vignette" aria-hidden="true"></div>
     <button type="button" id="scene-close">&larr; Ranger le classeur</button>
+    {# Recherche par nom : ce champ reçoit la frappe, scene.js dessine le texte sur la couverture du classeur #}
+    <input type="text" id="binder-search-input" class="binder-search-input" aria-label="Chercher une carte par nom" autocomplete="off">
     <script src="public/js/binder.js"></script>
     {# Scène 3D (table de taverne). Sans 3D, la simple liste de cartes reste affichée. #}
     <script>

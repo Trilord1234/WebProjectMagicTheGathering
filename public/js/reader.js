@@ -114,14 +114,9 @@ export function createReader(M, binder, cover) {
     if (oldBlock) { oldBlock.visible = false; }
 
     // ----- Lecture des données (liste des cartes dans la page) -----
-    const items = Array.from(document.querySelectorAll('#card-list .card-item'));
+    const allItems = Array.from(document.querySelectorAll('#card-list .card-item'));
     const backEl = document.querySelector('.zoom-back');
     const backUrl = (backEl && backEl.getAttribute('src')) || 'public/img/card-back.png';
-    // 9 cartes par page, 2 pages (recto / verso) par feuille ; au moins une feuille
-    const pageList = [];
-    for (let i = 0; i < Math.max(items.length, 1); i += 9) { pageList.push(items.slice(i, i + 9)); }
-    const leafData = [];
-    for (let i = 0; i < pageList.length; i += 2) { leafData.push([pageList[i] || [], pageList[i + 1] || []]); }
     const backTexture = loadTexture(backUrl, fallbackBack);
 
     // ----- Blocs de pages (tranche) -----
@@ -149,6 +144,7 @@ export function createReader(M, binder, cover) {
     const leaves = [];
     const cards = [];
     let pageNumber = 0;
+    let n = 1;                                            // nombre de feuilles (change quand on filtre les cartes)
 
     // Chaque objet d'une feuille : position sur la page (xf le long de la page, h hauteur, z) ; back = verso
     function addPageObject(leaf, obj, xf, h, z, back) {
@@ -227,18 +223,38 @@ export function createReader(M, binder, cover) {
         });
     }
 
-    leafData.forEach(([front, back]) => {
-        const leaf = new THREE.Group();
-        leaf.position.x = HX;
-        leaf.userData = { objs: [], planes: [] };
-        const cf = buildFace(leaf, front, ++pageNumber, false);
-        const cb = buildFace(leaf, back, ++pageNumber, true);
-        addBacks(leaf, front, back, true);               // verso : dos des cartes du recto
-        addBacks(leaf, back, front, false);              // recto : dos des cartes du verso
-        leaf.userData.cornerFront = cf; leaf.userData.cornerBack = cb;
-        group.add(leaf); leaves.push(leaf);
-    });
-    const n = leaves.length;
+    // Construit les feuilles pour une liste de cartes (toutes, ou celles de la recherche)
+    function build(items) {
+        // 9 cartes par page, 2 pages (recto / verso) par feuille ; au moins une feuille
+        const pageList = [];
+        for (let i = 0; i < Math.max(items.length, 1); i += 9) { pageList.push(items.slice(i, i + 9)); }
+        const leafData = [];
+        for (let i = 0; i < pageList.length; i += 2) { leafData.push([pageList[i] || [], pageList[i + 1] || []]); }
+        pageNumber = 0;
+        leafData.forEach(([front, back]) => {
+            const leaf = new THREE.Group();
+            leaf.position.x = HX;
+            leaf.userData = { objs: [], planes: [] };
+            const cf = buildFace(leaf, front, ++pageNumber, false);
+            const cb = buildFace(leaf, back, ++pageNumber, true);
+            addBacks(leaf, front, back, true);               // verso : dos des cartes du recto
+            addBacks(leaf, back, front, false);              // recto : dos des cartes du verso
+            leaf.userData.cornerFront = cf; leaf.userData.cornerBack = cb;
+            group.add(leaf); leaves.push(leaf);
+        });
+        n = leaves.length;
+    }
+
+    // Retire les feuilles actuelles (les images des cartes restent en mémoire : elles servent encore)
+    function clearLeaves() {
+        leaves.forEach((leaf) => {
+            group.remove(leaf);
+            leaf.userData.planes.forEach((plane) => { plane.geometry.dispose(); plane.material.map.dispose(); plane.material.dispose(); });
+        });
+        leaves.length = 0;
+        cards.length = 0;
+    }
+    build(allItems);
 
     // ----- Plier la feuille -----
     // La feuille est souple : son bord libre est en retard sur la charnière (comme du papier qu'on tourne).
@@ -376,9 +392,25 @@ export function createReader(M, binder, cover) {
         return { left: (l + r) / 2 - ww / 2, top: t, width: ww, height: hh };
     }
 
+    // ----- Recherche par nom -----
+    // On ignore les majuscules et les accents ; tous les mots tapés doivent se trouver dans le nom.
+    const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function setFilter(text) {
+        const words = plain(text).split(/\s+/).filter(Boolean);
+        const list = words.length === 0 ? allItems : allItems.filter((el) => {
+            const name = plain(el.dataset.name || '');
+            return words.every((word) => name.includes(word));
+        });
+        clearLeaves();
+        build(list);
+        state.anim = null; state.ft = 0; state.turned = 0; state.hover = null;     // on repart de la première page
+        layout();
+        return list.length;
+    }
+
     layout();
     return {
-        group, leaves, state, n, update, turn, turnTo, pickables, screenRect, layout,
+        group, leaves, state, update, setFilter, turn, turnTo, pickables, screenRect, layout,
         setOpen(o) { state.open = o; },
         setHover(card) { state.hover = card; },
         slide(card, to) { card.userData.slideTarget = to; },

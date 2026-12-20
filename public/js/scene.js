@@ -239,6 +239,82 @@ const bodyW = W / 2 - SPINE_X;
 scene.add(binder);
 const reader = createReader(M, binder, cover);        // pages et cartes en 3D
 
+// Recherche par nom : un champ gravé dans la couverture, au-dessus du logo (voir makeSearchSlot).
+// La frappe passe par un vrai <input> caché (views/home.twig) ; la couverture n'en montre que le texte.
+const searchInput = document.getElementById('binder-search-input');
+let searchSlot = null;
+if (searchInput) {
+    searchInput.addEventListener('input', () => {
+        const found = reader.setFilter(searchInput.value);
+        if (searchSlot) { searchSlot.setResult(searchInput.value.trim() === '' ? '' : (found === 0 ? 'Aucune carte' : found + (found > 1 ? ' cartes' : ' carte'))); }
+    });
+    // Les touches tapées ici ne doivent pas tourner les pages ni compter pour le code Konami
+    searchInput.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape' || e.key === 'Enter') { searchInput.blur(); }
+    });
+}
+
+// Champ de recherche gravé dans le cuir de la couverture (texture dessinée sur un canvas)
+function makeSearchSlot(logoHeight, coverWidth) {
+    const W2 = 1024, H2 = 150;
+    const [cv, g] = makeCanvas(W2, H2);
+    const texture = new THREE.CanvasTexture(cv);
+    texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+    const width = coverWidth * 0.72, height = width * H2 / W2;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+        new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.75 }));
+    const group = new THREE.Group();
+    mesh.position.y = logoHeight / 2 + height * 0.5 + 0.28;           // au-dessus du logo
+    group.add(mesh);
+    let result = '', lastKey = '';
+
+    function draw(text, focused, caret) {
+        g.clearRect(0, 0, W2, H2);
+        const r = 28, x = 8, y = 8, w = W2 - 16, h = H2 - 16;
+        const path = () => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+        path(); g.fillStyle = 'rgba(255,215,170,.35)'; g.save(); g.translate(0, 3); g.fill(); g.restore();        // lèvre claire en bas : le creux
+        path(); const gr = g.createLinearGradient(0, y, 0, y + h);
+        gr.addColorStop(0, '#1a0c06'); gr.addColorStop(0.5, '#2a150b'); gr.addColorStop(1, '#3a1d10');
+        g.fillStyle = gr; g.fill();
+        g.save(); path(); g.clip();                                                                                     // ombre intérieure en haut
+        const sh = g.createLinearGradient(0, y, 0, y + 26); sh.addColorStop(0, 'rgba(0,0,0,.65)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = sh; g.fillRect(x, y, w, 26); g.restore();
+        path(); g.lineWidth = 3; g.strokeStyle = focused ? 'rgba(240,200,110,.85)' : 'rgba(200,150,70,.45)'; g.stroke();
+        // loupe gravée
+        g.strokeStyle = '#d9a95a'; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.arc(78, H2 / 2 - 6, 17, 0, 7); g.stroke();
+        g.beginPath(); g.moveTo(91, H2 / 2 + 7); g.lineTo(106, H2 / 2 + 22); g.stroke();
+        // texte gravé : ombre claire décalée vers le bas, puis le creux foncé
+        g.font = '56px Georgia, serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        const shown = text === '' ? 'Chercher une carte…' : text;
+        const tx = 134, ty = H2 / 2 + 2;
+        let clipped = shown;
+        while (clipped.length > 1 && g.measureText(clipped).width > W2 - tx - 250) { clipped = clipped.slice(1); }
+        g.fillStyle = 'rgba(255,215,170,.28)'; g.fillText(clipped, tx, ty + 2);
+        g.fillStyle = text === '' ? '#8a6a3e' : '#e8c27a'; g.fillText(clipped, tx, ty);
+        if (focused && caret) { g.fillRect(tx + g.measureText(text === '' ? '' : clipped).width + 4, ty - 26, 4, 52); }
+        if (result !== '') {
+            g.font = '34px Georgia, serif'; g.textAlign = 'right';
+            g.fillStyle = 'rgba(255,215,170,.28)'; g.fillText(result, W2 - 36, ty + 2);
+            g.fillStyle = '#b98f4e'; g.fillText(result, W2 - 36, ty);
+        }
+        texture.needsUpdate = true;
+    }
+    draw('', false, false);
+    return {
+        group,
+        setResult(text) { result = text; lastKey = ''; },
+        // appelée à chaque image : on ne redessine que si quelque chose a changé
+        update(sec, text, focused) {
+            const caret = Math.floor(sec * 2) % 2 === 0;
+            const key = text + '|' + focused + '|' + (focused && caret) + '|' + result;
+            if (key !== lastKey) { lastKey = key; draw(text, focused, caret); }
+        },
+        hit(raycaster) { return raycaster.intersectObject(mesh, false).length > 0; }
+    };
+}
+
 // Logos (public/img/logo.png)
 const logoImg = new Image();
 logoImg.onload = () => {
@@ -254,6 +330,12 @@ logoImg.onload = () => {
     inside.rotation.set(Math.PI / 2, 0, Math.PI);
     inside.position.set(bodyW * 0.5, -C / 2 - 0.006, 0);
     cover.add(inside);
+    if (searchInput) {
+        searchSlot = makeSearchSlot(lw * 0.62 * ratio, bodyW);
+        searchSlot.group.position.set(bodyW * 0.5, -C / 2 - 0.006, 0);
+        searchSlot.group.rotation.set(Math.PI / 2, 0, Math.PI);
+        cover.add(searchSlot.group);
+    }
     const onCase = new THREE.Mesh(new THREE.PlaneGeometry(lw * 0.9, lh * 0.9),
         new THREE.MeshStandardMaterial({ map: logoTexture(logoImg, false), transparent: true, roughness: 0.6 }));
     onCase.rotation.set(-Math.PI / 2, 0, Math.PI / 2);          // le logo reste droit (couronne vers le fond de la table)
@@ -389,6 +471,7 @@ function frame(now) {
     arcade.update(dt);
     if (cats) { cats.update(dt); }
     reader.update(sec);
+    if (searchSlot) { searchSlot.update(sec, searchInput.value, document.activeElement === searchInput); }
     camera.lookAt(look);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
@@ -403,6 +486,12 @@ function aim(event) {
 }
 // Three.js compte aussi les objets cachés (visible = false) dans un clic : on ne garde que ceux qui sont vraiment affichés
 function isShown(o) { for (let p = o; p; p = p.parent) { if (!p.visible) { return false; } } return true; }
+// Le champ gravé n'est cliquable que sur la première page (sinon les pages le recouvrent)
+function overSearch(event) {
+    if (!searchSlot || reader.turned !== 0 || reader.busy) { return false; }
+    aim(event);
+    return searchSlot.hit(ray);
+}
 function overBinder(event) { aim(event); return ray.intersectObject(binder, true).some((h) => isShown(h.object)); }
 function overPage(event) {
     aim(event);
@@ -423,7 +512,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (state === 'reading' && !zoomOpen()) {
         const o = overPage(e);
         reader.setHover(o && o.userData.kind === 'card' ? o : null);
-        canvas.style.cursor = o ? 'pointer' : 'default';
+        canvas.style.cursor = (o || overSearch(e)) ? 'pointer' : 'default';
     }
 });
 
@@ -434,6 +523,7 @@ canvas.addEventListener('click', (e) => {
     if (state === 'idle') { aim(e); if (arcade.click(e, ray)) { return; } }
     if (state === 'idle' && overBinder(e)) { openBinder(); return; }
     if (state === 'idle' && props.click(e)) { return; }
+    if (state === 'reading' && !zoomOpen() && overSearch(e)) { searchInput.focus({ preventScroll: true }); return; }
     if (state === 'reading' && !zoomOpen()) {
         const o = overPage(e);
         if (!o) { return; }
@@ -483,6 +573,7 @@ function openBinder() {
 function closeBinder() {
     if (state !== 'reading' || reader.busy || zoomOpen()) { return; }
     // Si on est sur une autre page que la première, on tourne d'abord les pages jusqu'au début
+    if (searchInput) { searchInput.blur(); }
     state = reader.turnTo(0) ? 'rewinding' : 'closing';
     closeBtn.classList.remove('show');
     reader.setHover(null);
