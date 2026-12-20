@@ -11,6 +11,7 @@ class LogService
     public const CREATE = 'CREATE';
     public const UPDATE = 'UPDATE';
     public const DELETE = 'DELETE';
+    public const ERROR = 'ERROR';
     public const SUCCESS = 'SUCCESS';
     public const FAILURE = 'FAILURE';
 

@@ -2,7 +2,8 @@
 
 namespace controllers\Router;
 
-use Exception;
+use Throwable;
+use services\LogService;
 use controllers\Router\Route\RouteDelCard;
 use controllers\Router\Route\RouteEditCard;
 use controllers\Router\Route\RouteAddExtension;
@@ -66,6 +67,7 @@ class Router
      */
     public function routing(array $get, array $post): void
     {
+        $action = '?';
         try {
             $action = (string) ($get[$this->action_key] ?? '');
             if (!isset($this->routeList[$action])) {
@@ -75,8 +77,10 @@ class Router
             $method = empty($post) ? 'GET' : 'POST';
             $params = $method === 'POST' ? array_merge($get, $post) : $get;
             $this->routeList[$action]->action($params, $method);
-        } catch (Exception $e) {
-            // Le détail de l'erreur sera écrit dans les logs (partie 5).
+        } catch (Throwable $e) {
+            // Le détail de l'erreur est écrit dans les logs, l'utilisateur voit seulement un message simple
+            $details = sprintf('action "%s" : %s (%s:%d)', $action, $e->getMessage(), basename($e->getFile()), $e->getLine());
+            (new LogService())->log(LogService::ERROR, LogService::FAILURE, $details);
             $this->ctrlList['main']->displayError("Une erreur est survenue.", 500);
         }
     }
