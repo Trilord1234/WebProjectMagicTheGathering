@@ -14,113 +14,113 @@
 
 
 <p align="center">
-  <b>A PHP MVC web application to manage a Magic: The Gathering card collection,<br>
-  displayed as a 3D card binder on a tavern table.</b>
+  <b>Une application web PHP MVC pour gérer une collection de cartes Magic: The Gathering,<br>
+  affichée dans un classeur 3D posé sur une table de taverne.</b>
 </p>
 
 <p align="center">
-  <a href="#screenshots">Screenshots</a> ·
-  <a href="#features">Features</a> ·
+  <a href="#captures">Captures</a> ·
+  <a href="#fonctionnalités">Fonctionnalités</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#tests">Tests</a> ·
-  <a href="#project-structure">Structure</a> ·
+  <a href="#structure-du-projet">Structure</a> ·
   <a href="#easter-eggs">Easter eggs</a> ·
-  <a href="#licenses-and-credits">Licenses</a>
+  <a href="#licences-et-crédits">Licences</a>
 </p>
 
-Built with Composer, Twig, PDO and PHPUnit. The binder opens, its pages turn, and each card can be pulled out, flipped and enlarged. Cards can be searched, sorted, imported from Scryfall and counted in a statistics page.
+Réalisée avec Composer, Twig, PDO et PHPUnit. Le classeur s'ouvre, ses pages se tournent, et chaque carte peut être sortie de sa pochette, retournée et agrandie. On peut chercher et trier les cartes, les importer depuis Scryfall et consulter des statistiques sur la collection.
 
-## Screenshots
+## Captures
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/table.png" alt="The tavern table and the closed binder"><br><sub>The tavern table and the closed binder</sub></td>
-    <td align="center"><img src="docs/screenshots/binder.png" alt="The open binder with the search field and the sort buttons"><br><sub>The open binder, with search and sort</sub></td>
+    <td align="center"><img src="docs/screenshots/table.png" alt="La table de taverne et le classeur fermé"><br><sub>La table de taverne et le classeur fermé</sub></td>
+    <td align="center"><img src="docs/screenshots/binder.png" alt="Le classeur ouvert avec la recherche et les boutons de tri"><br><sub>Le classeur ouvert, avec recherche et tri</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/zoom.png" alt="A card enlarged, with the mana symbols"><br><sub>A card enlarged, with the mana symbols</sub></td>
-    <td align="center"><img src="docs/screenshots/stats.png" alt="The statistics on the last page of the binder"><br><sub>The statistics on the last page</sub></td>
+    <td align="center"><img src="docs/screenshots/zoom.png" alt="Une carte agrandie avec les symboles de mana"><br><sub>Une carte agrandie, avec les symboles de mana</sub></td>
+    <td align="center"><img src="docs/screenshots/stats.png" alt="Les statistiques sur la dernière page du classeur"><br><sub>Les statistiques sur la dernière page</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/login.png" alt="The animated login page"><br><sub>The animated login page</sub></td>
-    <td align="center"><img src="docs/screenshots/add-extension.png" alt="The form to add an extension"><br><sub>Adding an extension</sub></td>
+    <td align="center"><img src="docs/screenshots/login.png" alt="La page de connexion animée"><br><sub>La page de connexion animée</sub></td>
+    <td align="center"><img src="docs/screenshots/add-extension.png" alt="Le formulaire d'ajout d'une extension"><br><sub>Ajout d'une extension</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/add-card.png" alt="The form to add a card, filled from a Gatherer link" width="380"><br>
-  <sub>Adding a card, filled from a Gatherer link</sub>
+  <img src="docs/screenshots/add-card.png" alt="Le formulaire d'ajout d'une carte, rempli depuis un lien Gatherer" width="380"><br>
+  <sub>Ajout d'une carte, rempli depuis un lien Gatherer</sub>
 </p>
 
-## Features
+## Fonctionnalités
 
-### The binder
+### Le classeur
 
-- **3D binder**: it opens, pages turn (9 cards per page), cards are pulled out of their pocket, and the back of the card is visible behind a lifted card.
-- **Zoom on a card**: full-size view with its details, and a button to flip **double-faced cards** to their other side.
-- **Mana symbols**: a button switches the text `{T}`, `{2}{U}` to the real icons of the [Mana font](https://mana.andrewgioia.com) (cost, rules text and flavor text). Plain text is the default and the choice is remembered.
-- **Search**: an engraved field on the inside cover filters the cards by name while you type (accents and capital letters are ignored).
-- **Sort**: engraved buttons under the logo order the cards by order of addition, name, rarity, extension, mana cost or color. Colors follow the usual order (white, blue, black, red, green), then the two-color pairs, then three colors or more, then colorless. The sort works together with the search.
-- **Statistics**: the last page of the binder shows the number of cards and extensions, and bars for rarities, colors and main card types.
-- **Lazy loading**: only the images of the pages near the one being read are loaded, so a big collection stays smooth.
+- **Classeur 3D** : il s'ouvre, les pages se tournent (9 cartes par page), les cartes sortent de leur pochette, et le dos de la carte reste visible derrière une carte soulevée.
+- **Zoom sur une carte** : vue en grand avec ses détails, et un bouton pour retourner les **cartes à deux faces**.
+- **Symboles de mana** : un bouton remplace le texte `{T}`, `{2}{U}` par les vraies icônes de la [police Mana](https://mana.andrewgioia.com) (coût, texte de règles et texte d'ambiance). Le texte simple est l'affichage par défaut et le choix est mémorisé.
+- **Recherche** : un champ gravé sur l'intérieur de la couverture filtre les cartes par nom pendant la frappe (accents et majuscules ignorés).
+- **Tri** : des boutons gravés sous le logo classent les cartes par ordre d'ajout, nom, rareté, extension, coût de mana ou couleur. Les couleurs suivent l'ordre habituel (blanc, bleu, noir, rouge, vert), puis les paires de deux couleurs, puis trois couleurs ou plus, puis les incolores. Le tri fonctionne avec la recherche.
+- **Statistiques** : la dernière page du classeur affiche le nombre de cartes et d'extensions, et des barres pour les raretés, les couleurs et les types principaux.
+- **Chargement progressif** : seules les images des pages proches de celle qu'on lit sont chargées, pour qu'une grosse collection reste fluide.
 
-### Managing the collection
+### Gérer la collection
 
-- **Add, edit and delete** cards. Deleting a card burns it in the binder, without leaving the page.
-- **Import from Scryfall**: in the add form, paste a Gatherer link or type a card name and the form is filled automatically (name, cost, types, text, rarity, illustrator, extension, image). Special and Bonus rarities and alternative names are supported.
-- **Extensions** are stored in their own table and chosen from a list. If an imported card belongs to an extension that does not exist yet, a link opens the "add an extension" page already filled in. Extension codes come from [Keyrune](https://keyrune.andrewgioia.com/).
-- **Logs**: every creation, modification and deletion in the database is logged (success or failure), as well as server errors. Logs are written in monthly files in `logs/` (`MTG_MM_YYYY.log`, ignored by Git) and can be read on the "Logs" page, month by month.
+- **Ajouter, modifier et supprimer** des cartes. Supprimer une carte la fait brûler dans le classeur, sans quitter la page.
+- **Import depuis Scryfall** : dans le formulaire d'ajout, colle un lien Gatherer ou tape un nom de carte et le formulaire se remplit tout seul (nom, coût, types, texte, rareté, illustrateur, extension, image). Les raretés Special et Bonus et les noms alternatifs sont gérés.
+- **Extensions** : elles ont leur propre table et se choisissent dans une liste. Si une carte importée appartient à une extension qui n'existe pas encore, un lien ouvre la page « Ajouter une extension » déjà remplie. Les codes d'extension viennent de [Keyrune](https://keyrune.andrewgioia.com/).
+- **Logs** : chaque création, modification et suppression en base est enregistrée (réussite ou échec), ainsi que les erreurs serveur. Les logs sont écrits dans des fichiers mensuels dans `logs/` (`MTG_MM_YYYY.log`, ignorés par Git) et se lisent sur la page « Logs », mois par mois.
 
-### The atmosphere
+### L'ambiance
 
-- The login page is still under construction (there is no real authentication yet): it shows an animated 3D scene with cats at work.
-- A tavern table with a mug, a bottle, a barrel, dice, coins and a candle, and a few secrets (see [Easter eggs](#easter-eggs)).
+- La page de connexion est encore en construction (il n'y a pas de vraie authentification) : elle affiche une scène 3D animée avec des chats au travail.
+- Une table de taverne avec une chope, une bouteille, un tonneau, des dés, des pièces et une bougie, et quelques secrets (voir [Easter eggs](#easter-eggs)).
 
-## Requirements
+## Prérequis
 
-- PHP 8.6+ (with the `pdo_mysql` and `openssl` extensions enabled)
+- PHP 8.6+ (avec les extensions `pdo_mysql` et `openssl` activées)
 - Composer
-- MariaDB or MySQL
-- A recent browser with WebGL (Chrome, Edge, Firefox)
+- MariaDB ou MySQL
+- Un navigateur récent avec WebGL (Chrome, Edge, Firefox)
 
 ## Installation
 
-1. Install the dependencies:
+1. Installe les dépendances :
 
    ```
    composer install
    ```
 
-2. Create the configuration files from the sample:
+2. Crée les fichiers de configuration à partir de l'exemple :
 
    ```
    copy config\dev_sample.ini config\dev.ini
    copy config\dev_sample.ini config\tests.ini
    ```
 
-   (On Linux or macOS, use `cp config/dev_sample.ini config/dev.ini` and the same for `tests.ini`.)
+   (Sous Linux ou macOS, utilise `cp config/dev_sample.ini config/dev.ini` et la même chose pour `tests.ini`.)
 
-   Then edit both files with your database settings. They are ignored by Git and must never be committed.
+   Modifie ensuite les deux fichiers avec les réglages de ta base de données. Ils sont ignorés par Git et ne doivent jamais être commités.
 
-3. Import `dump-sql/init.sql` into your development database. It creates the tables and adds a few extensions and example cards (including a double-faced card). For the test database (`mtg_collection_test`, used by `config/tests.ini`), select it first and run the same script **without its first two lines** (`CREATE DATABASE` and `USE`), otherwise it would reset `mtg_collection` instead.
+3. Importe `dump-sql/init.sql` dans ta base de développement. Il crée les tables et ajoute quelques extensions et cartes d'exemple (dont une carte à deux faces). Pour la base de test (`mtg_collection_test`, utilisée par `config/tests.ini`), sélectionne-la d'abord et lance le même script **sans ses deux premières lignes** (`CREATE DATABASE` et `USE`), sinon il réinitialiserait `mtg_collection`.
 
-4. The images are in `public/img/`:
-   - `logo.png`: the logo (transparent PNG)
-   - `card-back.png`: the back of a card
-   - `doom-splash.png`: the picture shown on the console
-   - `bottle-note.png` (optional): the picture shown on the scroll found in the bottle
+4. Les images sont dans `public/img/` :
+   - `logo.png` : le logo (PNG transparent)
+   - `card-back.png` : le dos d'une carte
+   - `doom-splash.png` : l'image affichée sur la console
+   - `bottle-note.png` (facultatif) : l'image affichée sur le parchemin trouvé dans la bouteille
 
-   You can replace them with your own images using the same names.
+   Tu peux les remplacer par les tiennes en gardant les mêmes noms.
 
-5. Start the local server:
+5. Lance le serveur local :
 
    ```
    php -S localhost:8000
    ```
 
-   Then open http://localhost:8000
+   Puis ouvre http://localhost:8000
 
-> The card images are loaded from Scryfall and Gatherer, so an internet connection is needed to see them.
+> Les images des cartes sont chargées depuis Scryfall et Gatherer : il faut une connexion internet pour les voir.
 
 ## Tests
 
@@ -128,40 +128,40 @@ Built with Composer, Twig, PDO and PHPUnit. The binder opens, its pages turn, an
 php vendor/bin/phpunit tests
 ```
 
-The tests use the `mtg_collection_test` database, so import `dump-sql/init.sql` into it first (see step 3 above).
+Les tests utilisent la base `mtg_collection_test` : importe d'abord `dump-sql/init.sql` dedans (voir l'étape 3 ci-dessus).
 
-## Project structure
+## Structure du projet
 
-| Folder / file | Role |
+| Dossier / fichier | Rôle |
 | --- | --- |
-| `config/` | Configuration (database settings per mode) |
-| `models/` | Entities (`Card`, `Extension`), base DAO, `CardDAO` and `ExtensionDAO` |
-| `services/` | Business logic: `CardService` and `ExtensionService` build complete objects, `LogService` writes and reads the logs |
-| `controllers/` | Controllers that prepare the data for the views, and the router (`Router/`) with one route class per page |
-| `exceptions/` | Custom exceptions |
-| `helpers/` | Helpers (UUID generation, `Message` shown after an action) |
-| `views/` | Twig templates |
-| `public/css/` | Stylesheets (main style and Mana font) |
-| `public/js/` | 3D scene (three.js), binder pages (`reader.js`), statistics (`stats.js`), card zoom (`binder.js`), Scryfall import, clickable props |
-| `public/models/` | 3D models (.glb) |
-| `public/fonts/` | Mana font |
-| `public/doom/` | Doom engine and shareware game for the console |
-| `public/img/` | Logo, card back and pictures |
-| `dump-sql/` | Database dump |
-| `logs/` | Monthly log files (created automatically, ignored by Git) |
-| `tests/` | PHPUnit tests |
-| `img.php` | Image relay, limited to Gatherer and Scryfall |
+| `config/` | Configuration (réglages de la base selon le mode) |
+| `models/` | Entités (`Card`, `Extension`), DAO de base, `CardDAO` et `ExtensionDAO` |
+| `services/` | Logique métier : `CardService` et `ExtensionService` construisent des objets complets, `LogService` écrit et lit les logs |
+| `controllers/` | Contrôleurs qui préparent les données pour les vues, et le routeur (`Router/`) avec une classe de route par page |
+| `exceptions/` | Exceptions personnalisées |
+| `helpers/` | Utilitaires (génération d'UUID, `Message` affiché après une action) |
+| `views/` | Templates Twig |
+| `public/css/` | Feuilles de style (style principal et police Mana) |
+| `public/js/` | Scène 3D (three.js), pages du classeur (`reader.js`), statistiques (`stats.js`), zoom sur une carte (`binder.js`), import Scryfall, objets cliquables |
+| `public/models/` | Modèles 3D (.glb) |
+| `public/fonts/` | Police Mana |
+| `public/doom/` | Moteur Doom et jeu shareware pour la console |
+| `public/img/` | Logo, dos de carte et images |
+| `dump-sql/` | Dump de la base de données |
+| `logs/` | Fichiers de logs mensuels (créés automatiquement, ignorés par Git) |
+| `tests/` | Tests PHPUnit |
+| `img.php` | Relais d'images, limité à Gatherer et Scryfall |
 
 ## Easter eggs
 
-The tavern table is interactive: click the mug, the bottle, the barrel, the dice and the coins, and watch out for the cats. A Konami code (up, up, down, down, left, right, left, right, B, A) makes a handheld console fall on the table, and you can play **Doom** on it (arrows to move, Ctrl to shoot, Space to open, Shift to run).
+La table de la taverne est interactive : clique sur la chope, la bouteille, le tonneau, les dés et les pièces, et méfie-toi des chats. Un code Konami (haut, haut, bas, bas, gauche, droite, gauche, droite, B, A) fait tomber une console portable sur la table, et tu peux y jouer à **Doom** (flèches pour bouger, Ctrl pour tirer, Espace pour ouvrir, Maj pour courir).
 
-## Licenses and credits
+## Licences et crédits
 
-This is a student project with no commercial purpose, made for educational use.
+Projet étudiant sans but commercial, réalisé à des fins pédagogiques.
 
-- Magic: The Gathering, its logo, the card back and the mana symbols are trademarks and property of Wizards of the Coast. Card images and data come from [Gatherer](https://gatherer.wizards.com) and the [Scryfall API](https://scryfall.com/docs/api).
-- [three.js](https://threejs.org): MIT license.
-- [Mana font](https://mana.andrewgioia.com) by Andrew Gioia: font under SIL OFL 1.1, CSS under MIT. [Keyrune](https://keyrune.andrewgioia.com/): extension symbols, same author.
-- [doom-ts](https://github.com/reinbert/doom-ts): TypeScript port of the Doom source code released by id Software, GPL-3.0 license (`public/doom/LICENSE-doom-ts-GPL3.txt`). `doom1.wad` is the shareware version of Doom, which id Software allows to copy freely. DOOM is a trademark of id Software / ZeniMax Media.
-- If you are a rights holder and want an image removed, open an issue and it will be removed.
+- Magic: The Gathering, son logo, le dos des cartes et les symboles de mana sont des marques et la propriété de Wizards of the Coast. Les images et données des cartes viennent de [Gatherer](https://gatherer.wizards.com) et de l'[API Scryfall](https://scryfall.com/docs/api).
+- [three.js](https://threejs.org) : licence MIT.
+- [Police Mana](https://mana.andrewgioia.com) d'Andrew Gioia : police sous licence SIL OFL 1.1, CSS sous licence MIT. [Keyrune](https://keyrune.andrewgioia.com/) : symboles d'extensions, même auteur.
+- [doom-ts](https://github.com/reinbert/doom-ts) : portage TypeScript du code source de Doom publié par id Software, licence GPL-3.0 (`public/doom/LICENSE-doom-ts-GPL3.txt`). `doom1.wad` est la version shareware de Doom, que id Software autorise à copier librement. DOOM est une marque de id Software / ZeniMax Media.
+- Si tu es titulaire de droits et que tu veux qu'une image soit retirée, ouvre une issue et elle sera retirée.
