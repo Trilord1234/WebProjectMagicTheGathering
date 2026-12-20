@@ -1,26 +1,26 @@
 {% extends "base.twig" %}
 
-{% block title %}Ajouter une extension{% endblock %}
+{% block title %}Add an extension{% endblock %}
 
 {% block maincontent %}
-    <h1>Ajouter une extension</h1>
+    <h1>Add an extension</h1>
 
     {% if message %}
         <p class="form-error" role="alert">{{ message }}</p>
     {% endif %}
     
     <form class="card-form" method="post" action="index.php?action=add-card-extension">
-        <label for="ext-name">Nom complet de l'extension</label>
+        <label for="ext-name">Full name of the extension</label>
         <input type="text" id="ext-name" name="name" value="{{ name }}" required>
 
-        <label for="ext-code">Code de l'extension (ex. KHM)</label>
+        <label for="ext-code">Extension code (e.g. KHM)</label>
         <input type="text" id="ext-code" name="code" maxlength="10" value="{{ code }}" required>
 
         <p class="form-help">
-            Les icônes des extensions se trouvent sur
+            The icons of the extensions can be found on
             <a href="https://keyrune.andrewgioia.com/" target="_blank" rel="noopener">Keyrune</a>.
         </p>
 
-        <button type="submit">Enregistrer</button>
+        <button type="submit">Save</button>
     </form>
 {% endblock %}

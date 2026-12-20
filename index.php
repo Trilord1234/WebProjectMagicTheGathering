@@ -1,5 +1,5 @@
 <?php
-// Point d'entrée de l'application : prépare Twig puis lance le routeur.
+// Entry point of the application: prepares Twig, then starts the router.
 require_once 'vendor/autoload.php';
 
 use controllers\Router\Router;

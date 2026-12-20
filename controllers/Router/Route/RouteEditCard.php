@@ -7,7 +7,7 @@ use controllers\Router\Route;
 use Exception;
 
 /**
- * Route "edit-card" : affiche le formulaire de modification (GET) et enregistre les changements (POST).
+ * Route "edit-card" : shows the edit form (GET) and saves the changes (POST).
  */
 class RouteEditCard extends Route
 {
@@ -24,7 +24,7 @@ class RouteEditCard extends Route
         try {
             $id = (string) $this->getParam($params, 'id', false);
         } catch (Exception $e) {
-            $this->controller->displayAddCard('Carte introuvable.');
+            $this->controller->displayAddCard('Card not found.');
             return;
         }
         $this->controller->displayEditCard($id);
@@ -44,7 +44,7 @@ class RouteEditCard extends Route
                 'rarity' => $this->getParam($params, 'rarity', false),
                 'flavortext' => $this->getParam($params, 'flavortext'),
                 'textbox' => $this->getParam($params, 'textbox'),
-                // Un champ vide devient null, sinon un nombre entier
+                // An empty field becomes null, otherwise an integer
                 'power' => $power === '' ? null : (int) $power,
                 'toughness' => $toughness === '' ? null : (int) $toughness,
                 'extension' => intval($this->getParam($params, 'extension', false)),
@@ -52,8 +52,8 @@ class RouteEditCard extends Route
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];
         } catch (Exception $e) {
-            // Le formulaire de modification est réaffiché avec l'erreur
-            $this->controller->displayEditCard((string) ($params['id'] ?? ''), 'Le formulaire est incomplet.');
+            // The edit form is shown again with the error
+            $this->controller->displayEditCard((string) ($params['id'] ?? ''), 'The form is incomplete.');
             return;
         }
 

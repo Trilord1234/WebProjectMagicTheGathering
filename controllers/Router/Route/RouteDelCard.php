@@ -7,7 +7,7 @@ use controllers\Router\Route;
 use Exception;
 
 /**
- * Route "del-card" : supprime la carte dont l'id est dans l'adresse.
+ * Route "del-card" : deletes the card whose id is in the address.
  */
 class RouteDelCard extends Route
 {

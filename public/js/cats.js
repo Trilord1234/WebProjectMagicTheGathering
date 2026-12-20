@@ -1,10 +1,10 @@
 // =========================================================
-// Le tonneau et ses trois chats.
-// Quand on clique plusieurs fois très vite sur le tonneau, le couvercle se met à
-// sauter, puis il se soulève et les chats s'échappent : ils grimpent sur le bord,
-// sautent sur la table et se promènent. Un clic sur le tonneau les rappelle :
-// ils y retournent et le couvercle se referme. Un clic sur un chat le fait sauter.
-// Modèles : public/models/kevin.glb, dr_purrfect.glb, monsieur_moustache.glb
+// The barrel and its three cats.
+// When the barrel is clicked several times very fast, the lid starts to
+// jump, then it lifts up and the cats escape: they climb on the edge,
+// jump on the table and walk around. A click on the barrel calls them back:
+// they go back in and the lid closes. A click on a cat makes it jump.
+// Models: public/models/kevin.glb, dr_purrfect.glb, monsieur_moustache.glb
 // =========================================================
 import * as THREE from 'three';
 
@@ -13,24 +13,24 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 
-const CAT_SCALE = 0.42;                                  // un chat fait environ 0,7 de haut sur la table
+const CAT_SCALE = 0.42;                                  // a cat is about 0.7 tall on the table
 const FILES = ['kevin', 'dr_purrfect', 'monsieur_moustache'];
 
-// Zones où les chats ont le droit de marcher : la bande de gauche et la bande du fond
-// (le milieu de la table est réservé au classeur, qui s'ouvre au centre)
+// Areas where the cats are allowed to walk: the left strip and the back strip
+// (the middle of the table is reserved for the binder, which opens in the center)
 function inZone(x, z) {
     const left = x >= -6.4 && x <= -3.5 && z >= -4.7 && z <= 3.1;
     const back = z >= -4.7 && z <= -2.9 && x >= -6.4 && x <= 3.0;
     return left || back;
 }
-// Objets posés sur la table que les chats contournent : [x, z, rayon]
+// Objects on the table that the cats walk around: [x, z, radius]
 const OBSTACLES = [[-4.2, -0.6, 0.85], [-4.2, 1.1, 0.55], [-3.7, 2.5, 0.95], [0.6, -3.7, 0.55], [-3.1, -2.3, 0.55]];
 
 function plankTexture() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d');
     g.fillStyle = '#5b3a1f'; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 5; i++) {                                   // planches
+    for (let i = 0; i < 5; i++) {                                   // planks
         const x = i * 51.2;
         g.fillStyle = `hsl(28, ${32 + Math.random() * 10}%, ${22 + Math.random() * 8}%)`;
         g.fillRect(x + 1.5, 0, 48, 256);
@@ -42,7 +42,7 @@ function plankTexture() {
     return t;
 }
 
-// Le couvercle : pivote autour du bord arrière du tonneau
+// The lid: pivots around the back edge of the barrel
 function buildLid() {
     const R = 0.67;
     const pivot = new THREE.Group(); pivot.name = 'LidPivot';
@@ -60,12 +60,12 @@ function buildLid() {
 }
 
 export async function createCats({ scene, camera, loader, barrel, getState }) {
-    // ----- Chargement des 3 chats -----
+    // ----- Loading the 3 cats -----
     let gltfs;
     try {
         gltfs = await Promise.all(FILES.map((n) => loader.loadAsync('public/models/' + n + '.glb')));
     } catch (e) {
-        return null;                                          // sans les fichiers, le tonneau reste un simple tonneau
+        return null;                                          // without the files, the barrel stays a simple barrel
     }
 
     const barrelBaseZ = barrel.rotation.z;
@@ -78,12 +78,12 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
     function rig(gltf, name) {
         const root = gltf.scene.getObjectByName('Cat') || gltf.scene;
         const group = new THREE.Group(); group.name = name;
-        const body = new THREE.Group(); body.scale.setScalar(CAT_SCALE);           // le corps (rebondit en marchant)
+        const body = new THREE.Group(); body.scale.setScalar(CAT_SCALE);           // the body (bounces while walking)
         group.add(body); body.add(root);
         const joint = (partName, x, y, z) => {
             const part = root.getObjectByName(partName);
             const pivot = new THREE.Group(); pivot.position.set(x, y, z);
-            root.add(pivot); pivot.add(part); part.position.set(-x, -y, -z);       // la pièce tourne autour de l'articulation
+            root.add(pivot); pivot.add(part); part.position.set(-x, -y, -z);       // the piece turns around the joint
             return pivot;
         };
         const rigged = {
@@ -99,13 +99,13 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
     }
     const cats = gltfs.map((g, i) => rig(g, FILES[i]));
 
-    // Où est le bord du tonneau, où ils atterrissent, où ils reviennent
+    // Where the edge of the barrel is, where they land, where they come back
     const rim = new THREE.Vector3();
     const inside = [new THREE.Vector3(-0.2, 0, 0.05), new THREE.Vector3(0.22, 0, -0.1), new THREE.Vector3(0.0, 0, 0.22)];
     function worldRim() { barrel.updateWorldMatrix(true, false); return barrel.localToWorld(rim.set(0, 2.25, 0)); }
     const landings = [[0.9, 1.15], [1.75, 0.55], [0.15, 1.7]];
 
-    // ----- Le tonneau : clics rapides, couvercle qui saute, ouverture -----
+    // ----- The barrel: fast clicks, jumping lid, opening -----
     const B = { phase: 'closed', energy: 0, lidAngle: 0, lidVel: 0, shake: 0, openAt: 0, closing: false };
     const LID_OPEN = 2.0;
 
@@ -114,14 +114,14 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         if (B.phase !== 'closed') { return; }
         B.energy += 1;
         B.shake = Math.min(1, B.shake + 0.45);
-        // plus on clique, plus le couvercle saute fort
+        // the more it is clicked, the harder the lid jumps
         B.lidVel += 1.2 + B.energy * 0.9;
         if (B.energy >= 5) { openBarrel(); }
     }
 
     function openBarrel() {
         B.phase = 'opening'; B.openAt = 0; B.energy = 0;
-        B.lidVel = 6;                                        // un grand coup, puis le couvercle bascule
+        B.lidVel = 6;                                        // a big hit, then the lid tips over
         cats.forEach((c, i) => { c.mode = 'wait-climb'; c.t = -0.9 - i * 0.85; c.group.visible = false; });
     }
 
@@ -137,7 +137,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         B.energy = Math.max(0, B.energy - dt * 0.35);
         B.shake = Math.max(0, B.shake - dt * 1.4);
         barrel.rotation.z = barrelBaseZ + Math.sin(performance.now() / 1000 * 46) * 0.03 * B.shake;
-        // le couvercle est un ressort : il revient vers sa position, rebondit sur le tonneau
+        // the lid is a spring: it goes back towards its position, bounces on the barrel
         let target = 0;
         if (B.phase === 'opening' || B.phase === 'open' || B.phase === 'recalling') { target = LID_OPEN; }
         if (B.phase === 'opening') { B.openAt += dt; if (B.openAt > 0.55) { B.phase = 'open'; } }
@@ -149,7 +149,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         lid.rotation.x = -B.lidAngle;
     }
 
-    // ----- Les chats -----
+    // ----- The cats -----
     function blocked(x, z, ignoreBarrel) {
         if (!inZone(x, z)) { return true; }
         for (const [ox, oz, r] of OBSTACLES) { if ((x - ox) ** 2 + (z - oz) ** 2 < r * r) { return true; } }
@@ -160,7 +160,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         for (let tries = 0; tries < 30; tries++) {
             const x = rand(-6.2, 2.8), z = rand(-4.5, 3.0);
             if (blocked(x, z)) { continue; }
-            let ok = true;                                               // le trajet en ligne droite doit rester libre
+            let ok = true;                                               // the straight path must stay free
             for (let s = 1; s <= 10; s++) {
                 const px = lerp(c.group.position.x, x, s / 10), pz = lerp(c.group.position.z, z, s / 10);
                 if (blocked(px, pz)) { ok = false; break; }
@@ -171,7 +171,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
     }
 
     function pose(c, walk, t) {
-        // walk : 0 à l'arrêt, 1 en marche
+        // walk: 0 standing, 1 walking
         const s = Math.sin(t * 9), s2 = Math.sin(t * 9 + Math.PI);
         c.legL.rotation.x = s * 0.75 * walk;
         c.legR.rotation.x = s2 * 0.75 * walk;
@@ -197,7 +197,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         const dist = Math.hypot(dx, dz);
         if (dist < 0.08) { return true; }
         dx /= dist; dz /= dist;
-        // un peu de répulsion entre chats
+        // a little repulsion between cats
         cats.forEach((o) => {
             if (o === c || !o.group.visible || o.mode === 'inside') { return; }
             const ex = p.x - o.group.position.x, ez = p.z - o.group.position.z, d = Math.hypot(ex, ez);
@@ -223,7 +223,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
                     g.rotation.y = c.heading = barrelFacing(); g.visible = true; c.mode = 'climb'; c.t = 0;
                 }
                 return;
-            case 'climb': {                                                      // il monte avec les pattes sur le bord
+            case 'climb': {                                                      // it climbs with its paws on the edge
                 const u = clamp(c.t / 1.1, 0, 1), r = worldRim(), i = cats.indexOf(c);
                 p.set(r.x + inside[i].x * (1 - u * 0.4), lerp(r.y - 0.95, r.y - 0.04, ease(u)), r.z + inside[i].z * (1 - u * 0.4));
                 const grab = Math.sin(c.t * 11) * 0.25;
@@ -233,7 +233,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
                 if (u >= 1) { c.mode = 'jump'; c.t = 0; c.from = p.clone(); const l = landings[cats.indexOf(c)]; c.to = new THREE.Vector3(barrel.position.x + l[0], 0, barrel.position.z + l[1]); }
                 return;
             }
-            case 'jump': {                                                       // saut du bord vers la table
+            case 'jump': {                                                       // jump from the edge to the table
                 const u = clamp(c.t / 0.8, 0, 1);
                 p.x = lerp(c.from.x, c.to.x, u); p.z = lerp(c.from.z, c.to.z, u);
                 p.y = lerp(c.from.y, 0, u * u) + Math.sin(u * Math.PI) * 0.55;
@@ -245,7 +245,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
             }
             case 'idle':
                 pose(c, 0, c.t + c.phase);
-                // il regarde autour de lui
+                // it looks around
                 c.head.rotation.y = Math.sin(c.t * 1.3 + c.phase) * 0.45;
                 c.wait -= dt;
                 if (c.wait <= 0) { c.target = pickTarget(c); c.mode = c.target ? 'walk' : 'idle'; c.wait = c.target ? 0 : 0.6; c.head.rotation.y = 0; }
@@ -256,7 +256,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
                 if (r === true || r === 'blocked') { c.mode = 'idle'; c.wait = rand(0.8, 2.8); }
                 return;
             }
-            case 'hop': {                                                        // clic sur un chat : il saute et se retourne
+            case 'hop': {                                                        // click on a cat: it jumps and turns around
                 c.hopT += dt;
                 const u = clamp(c.hopT / 0.65, 0, 1);
                 p.y = Math.sin(u * Math.PI) * 0.42;
@@ -267,7 +267,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
                 if (u >= 1) { p.y = 0; c.armL.rotation.z = c.armR.rotation.z = 0; c.mode = 'idle'; c.wait = rand(0.4, 1.2); }
                 return;
             }
-            case 'recall': {                                                     // il retourne vers le tonneau
+            case 'recall': {                                                     // it goes back towards the barrel
                 if (c.wait > 0) { c.wait -= dt; pose(c, 0, c.t); return; }
                 if (!c.target) { c.target = new THREE.Vector3(barrel.position.x + landings[cats.indexOf(c)][0] * 0.8, 0, barrel.position.z + landings[cats.indexOf(c)][1] * 0.8); }
                 pose(c, 1, c.t + c.phase);
@@ -275,7 +275,7 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
                 if (r === true) { c.mode = 'enter'; c.t = 0; c.from = p.clone(); }
                 return;
             }
-            case 'enter': {                                                      // saut sur le bord, puis il se laisse tomber dedans
+            case 'enter': {                                                      // jump on the edge, then it lets itself fall inside
                 const i = cats.indexOf(c), r = worldRim();
                 if (c.t < 0.7) {
                     const u = c.t / 0.7;
@@ -296,9 +296,9 @@ export async function createCats({ scene, camera, loader, barrel, getState }) {
         }
     }
 
-    function barrelFacing() { return 0; }                                        // ils regardent vers la caméra en sortant
+    function barrelFacing() { return 0; }                                        // they look towards the camera when coming out
 
-    // ----- Clic sur un chat / survol -----
+    // ----- Click on a cat / hover -----
     const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
     function pickCat(event) {
         pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);

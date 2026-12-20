@@ -6,7 +6,7 @@ use controllers\MainController;
 use controllers\Router\Route;
 
 /**
- * Route "login" : affiche la page de connexion.
+ * Route "login" : shows the login page.
  */
 class RouteLogin extends Route
 {

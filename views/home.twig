@@ -3,18 +3,18 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block maincontent %}
-    {# Message de confirmation (par exemple après une suppression) #}
+    {# Confirmation message (for example after a deletion) #}
     {% if message %}
         <div class="flash flash-{{ message.color }}" role="status">
             <strong>{{ message.title }}</strong>
             <span>{{ message.message }}</span>
         </div>
     {% endif %}
-    {# Image du dos des cartes : à placer dans public/img/ #}
+    {# Image of the back of the cards: to be placed in public/img/ #}
     {% set cardBack = 'public/img/card-back.png' %}
 
-    {# Liste des cartes : lue par la scène 3D (reader.js) pour remplir le classeur.
-       Si la 3D n'est pas disponible, cette liste s'affiche simplement à l'écran. #}
+    {# List of the cards: read by the 3D scene (reader.js) to fill the binder.
+       If 3D is not available, this list is simply shown on the screen. #}
     <ul class="card-list" id="card-list">
         {% for card in cards %}
             <li class="card-item" tabindex="0" role="button"
@@ -30,22 +30,22 @@
                 data-power="{{ card.power }}"
                 data-toughness="{{ card.toughness }}"
                 data-img="{{ card.urlImg }}"
-                aria-label="Voir la carte {{ card.name }}">
+                aria-label="View the card {{ card.name }}">
                 <img src="{{ card.urlImg }}" alt="{{ card.name }}" loading="lazy">
             </li>
         {% else %}
-            <li class="card-empty">Aucune carte dans la collection.</li>
+            <li class="card-empty">No card in the collection.</li>
         {% endfor %}
     </ul>
 
-    {# Carte agrandie (remplie par binder.js) #}
+    {# Enlarged card (filled by binder.js) #}
     <div class="zoom" id="zoom" hidden>
         <div class="zoom-backdrop" data-close></div>
         <div class="zoom-content">
             <div class="zoom-card" id="zoom-card">
                 <div class="zoom-flip" id="zoom-flip">
                     <img class="zoom-face zoom-front" id="zoom-img" alt="">
-                    <img class="zoom-face zoom-back" src="{{ cardBack }}" alt="Dos de la carte" onerror="this.hidden = true">
+                    <img class="zoom-face zoom-back" src="{{ cardBack }}" alt="Back of the card" onerror="this.hidden = true">
                 </div>
             </div>
             <div class="zoom-info">
@@ -56,20 +56,20 @@
                 <p class="zoom-flavor" id="zoom-flavor"></p>
                 <p class="zoom-meta" id="zoom-meta"></p>
                 <div class="zoom-actions">
-                    <button type="button" class="icon-btn" id="zoom-turn" title="Retourner la carte" aria-label="Retourner la carte">
+                    <button type="button" class="icon-btn" id="zoom-turn" title="Flip the card" aria-label="Flip the card">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                     </button>
-                    <a class="icon-btn" id="zoom-edit" href="#" title="Modifier la carte" aria-label="Modifier la carte">
+                    <a class="icon-btn" id="zoom-edit" href="#" title="Edit the card" aria-label="Edit the card">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
                     </a>
-                    <a class="icon-btn danger" id="zoom-delete" href="#" title="Supprimer la carte" aria-label="Supprimer la carte">
+                    <a class="icon-btn danger" id="zoom-delete" href="#" title="Delete the card" aria-label="Delete the card">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                     </a>
-                    <button type="button" class="icon-btn" data-close title="Remettre dans le classeur" aria-label="Fermer">
+                    <button type="button" class="icon-btn" data-close title="Put it back in the binder" aria-label="Close">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                     </button>
                 </div>
-                <button type="button" class="icon-btn oval" id="zoom-symbols" title="Afficher les symboles de mana" aria-label="Afficher les symboles de mana" aria-pressed="false">
+                <button type="button" class="icon-btn oval" id="zoom-symbols" title="Show the mana symbols" aria-label="Show the mana symbols" aria-pressed="false">
                     <i class="ms ms-w ms-cost ms-shadow" aria-hidden="true"></i>
                     <i class="ms ms-u ms-cost ms-shadow" aria-hidden="true"></i>
                     <i class="ms ms-b ms-cost ms-shadow" aria-hidden="true"></i>
@@ -85,11 +85,11 @@
     <script type="importmap">{ "imports": { "three": "./public/js/three.module.js" } }</script>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div id="scene-vignette" aria-hidden="true"></div>
-    <button type="button" id="scene-close">&larr; Ranger le classeur</button>
-    {# Recherche par nom : ce champ reçoit la frappe, scene.js dessine le texte sur la couverture du classeur #}
-    <input type="text" id="binder-search-input" class="binder-search-input" aria-label="Chercher une carte par nom" autocomplete="off">
+    <button type="button" id="scene-close">&larr; Put the binder away</button>
+    {# Search by name: this field receives the typing, scene.js draws the text on the cover of the binder #}
+    <input type="text" id="binder-search-input" class="binder-search-input" aria-label="Search a card by name" autocomplete="off">
     <script src="public/js/binder.js"></script>
-    {# Scène 3D (table de taverne). Sans 3D, la simple liste de cartes reste affichée. #}
+    {# 3D scene (tavern table). Without 3D, the simple list of cards stays displayed. #}
     <script>
         if (window.WebGLRenderingContext) {
             document.documentElement.classList.add('has-scene');

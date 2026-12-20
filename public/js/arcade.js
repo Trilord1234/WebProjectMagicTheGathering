@@ -1,8 +1,8 @@
 // =========================================================
-// Console rétro (console portable) cachée dans la taverne.
-// Elle tombe sur la table quand on tape le code Konami : ↑ ↑ ↓ ↓ ← → ← → B A
-// Le code est gravé dans le bois de la table (voir engraving()).
-// Un clic sur l'écran envoie l'événement "arcade:start" : doom-launcher.js l'écoute et lance Doom.
+// Retro console (handheld console) hidden in the tavern.
+// It falls on the table when the Konami code is typed: ↑ ↑ ↓ ↓ ← → ← → B A
+// The code is engraved in the wood of the table (see engraving()).
+// A click on the screen sends the "arcade:start" event: doom-launcher.js listens to it and starts Doom.
 // =========================================================
 import * as THREE from 'three';
 import './doom-launcher.js';
@@ -13,13 +13,13 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 export const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
-// ----- Le code gravé dans la table -----
+// ----- The code engraved in the table -----
 export function engraving() {
     const W = 1400, H = 190;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     const slot = W / 10;
-    const arrow = (cx, cy, dir, s) => {                           // flèche dessinée par le code
+    const arrow = (cx, cy, dir, s) => {                           // arrow drawn by the code
         g.save(); g.translate(cx, cy); g.rotate(dir);
         g.beginPath();
         g.moveTo(0, -s); g.lineTo(s * 0.9, -s * 0.05); g.lineTo(s * 0.32, -s * 0.05); g.lineTo(s * 0.32, s * 0.9);
@@ -31,18 +31,18 @@ export function engraving() {
     for (let i = 0; i < 10; i++) { glyphs.push((fill) => {
         const cx = slot * i + slot / 2, cy = H / 2;
         if (i < 8) { arrow(cx, cy, dirs[i], 52); fill(); }
-        else {                                                    // les touches B et A, dans un cercle
+        else {                                                    // the B and A keys, in a circle
             g.beginPath(); g.arc(cx, cy, 58, 0, Math.PI * 2); fill();
             g.save(); g.font = 'bold 74px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
             g.fillText(i === 8 ? 'B' : 'A', cx, cy + 4); g.restore();
         }
     }); }
-    // lumière sur le bord bas-droit, creux sombre au milieu : l'effet de gravure
+    // light on the bottom-right edge, dark hollow in the middle: the engraving effect
     g.fillStyle = 'rgba(255,225,180,0.30)';
     g.save(); g.translate(2.2, 2.6); glyphs.forEach((d) => d(() => g.fill())); g.restore();
     g.fillStyle = 'rgba(14,6,2,0.88)'; g.strokeStyle = 'rgba(14,6,2,0.88)'; g.lineWidth = 7;
     glyphs.forEach((d) => d(() => { g.fill(); }));
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,0.18)';        // le bois "mange" un peu la gravure
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,0.18)';        // the wood "eats" the engraving a little
     for (let i = 0; i < 900; i++) { g.fillRect(Math.random() * W, Math.random() * H, rand(1, 5), rand(1, 2)); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7 * H / W).rotateX(-Math.PI / 2),
@@ -51,8 +51,8 @@ export function engraving() {
     return mesh;
 }
 
-// ----- L'écran (image dessinée par le code, mise à jour pendant que la télé est allumée) -----
-// Bouton Quitter dessiné sur l'écran de jeu (coordonnées dans l'image de 640 x 360, dans la bande noire de gauche)
+// ----- The screen (image drawn by the code, updated while the TV is on) -----
+// Quit button drawn on the game screen (coordinates in the 640 x 360 image, in the black band on the left)
 const QUIT_BTN = { x: 8, y: 8, w: 64, h: 24 };
 
 function makeScreen() {
@@ -60,8 +60,8 @@ function makeScreen() {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const splash = makeSplash();                                   // ton image avec le filtre rétro (voir arcade-art.js)
-    // pendant une partie, l'écran affiche le jeu : une image plus grande (le jeu fait 320 x 200 points), avec deux bandes noires sur les côtés (écran 4:3)
+    const splash = makeSplash();                                   // your image with the retro filter (see arcade-art.js)
+    // during a game, the screen shows the game: a bigger image (the game is 320 x 200 points), with two black bands on the sides (4:3 screen)
     const gc = document.createElement('canvas'); gc.width = 640; gc.height = 360;
     const gg = gc.getContext('2d');
     const gtex = new THREE.CanvasTexture(gc); gtex.colorSpace = THREE.SRGBColorSpace;
@@ -70,24 +70,24 @@ function makeScreen() {
         gg.fillStyle = '#000'; gg.fillRect(0, 0, 640, 360);
         if (s.game) { gg.imageSmoothingEnabled = false; gg.drawImage(s.game, 80, 0, 480, 360); }
         gg.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < 360; y += 3) { gg.fillRect(0, y, 640, 1); }
-        // le bouton pour quitter, dans la bande noire à gauche (un clic dessus est géré par gameClick() plus bas)
+        // the button to quit, in the black band on the left (a click on it is handled by gameClick() below)
         const q = QUIT_BTN;
         gg.fillStyle = s.quitHover ? '#7a2418' : '#3a1410'; gg.fillRect(q.x, q.y, q.w, q.h);
         gg.strokeStyle = '#ff5a2a'; gg.lineWidth = 2; gg.strokeRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2);
         gg.fillStyle = '#f4f1ea'; gg.font = 'bold 12px "Courier New", monospace'; gg.textAlign = 'center'; gg.textBaseline = 'middle';
-        gg.fillText('QUITTER', q.x + q.w / 2, q.y + q.h / 2 + 1);
+        gg.fillText('QUIT', q.x + q.w / 2, q.y + q.h / 2 + 1);
         gtex.needsUpdate = true;
     };
     s.draw = function () {
         const t = s.t;
         g.fillStyle = '#05080c'; g.fillRect(0, 0, W, H);
-        if (s.mode === 'boot') {                                  // neige de télé qui s'allume
+        if (s.mode === 'boot') {                                  // TV snow when it turns on
             const img = g.createImageData(W, H);
             for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 * (1 - Math.min(1, t / 0.7)); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
             g.putImageData(img, 0, 0);
         } else if (s.mode === 'splash' || s.mode === 'menu' || s.mode === 'loading') {
             g.textAlign = 'center'; g.textBaseline = 'middle';
-            if (splash.ready) {                                    // ton image, déjà passée au filtre rétro, agrandie sans lissage
+            if (splash.ready) {                                    // your image, already passed through the retro filter, enlarged without smoothing
                 g.imageSmoothingEnabled = false;
                 g.drawImage(splash, 0, 0, W, H);
                 g.font = 'bold 16px "Courier New", monospace';
@@ -101,10 +101,10 @@ function makeScreen() {
                     g.strokeStyle = '#9fe6ff'; g.lineWidth = 2; g.strokeRect(52, 116, W - 104, 12);
                     g.fillStyle = '#9fe6ff'; g.fillRect(55, 119, (W - 110) * s.progress, 6);
                 }
-            } else {                                               // pas d'image : l'ancien décor "RETRO ARCADE"
+            } else {                                               // no image: the old "RETRO ARCADE" decor
                 const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#10243a'); gr.addColorStop(1, '#06101b');
                 g.fillStyle = gr; g.fillRect(0, 0, W, H);
-                g.fillStyle = 'rgba(80,170,255,.12)';              // grille qui défile
+                g.fillStyle = 'rgba(80,170,255,.12)';              // scrolling grid
                 for (let y = (t * 20) % 16; y < H; y += 16) { g.fillRect(0, y, W, 1); }
                 for (let x = 0; x < W; x += 16) { g.fillRect(x, 0, 1, H); }
                 g.fillStyle = '#ff5a2a'; g.font = 'bold 34px "Courier New", monospace';
@@ -120,7 +120,7 @@ function makeScreen() {
                 }
             }
         }
-        // lignes de balayage + vignette
+        // scan lines + vignette
         g.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < H; y += 3) { g.fillRect(0, y, W, 1); }
         const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
         v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
@@ -142,12 +142,12 @@ const dustTex = (() => {
 export function createArcade({ scene, camera, loader }) {
     const group = new THREE.Group(); group.name = 'Arcade';
 
-    // --- la console portable : modèle 3D public/models/console.glb (posée à plat sur la table) ---
-    // Le fichier contient le corps, les boutons, le cadre de l'écran, une vitre, une LED ("Led") et un écran ("Screen").
-    // L'image de l'écran est dessinée par le code : on la colle sur le mesh "Screen" dès que le modèle est chargé.
+    // --- the handheld console: 3D model public/models/console.glb (lying flat on the table) ---
+    // The file contains the body, the buttons, the frame of the screen, a glass, a LED ("Led") and a screen ("Screen").
+    // The image of the screen is drawn by the code: it is pasted on the "Screen" mesh as soon as the model is loaded.
     const screen = makeScreen();
     let led = { material: { color: { set() {} } } };
-    let screenMesh = null;                 // remplacé par la vraie LED après le chargement
+    let screenMesh = null;                 // replaced by the real LED after loading
     loader.load('public/models/console.glb', (gltf) => {
         const model = gltf.scene;
         model.traverse((o) => {
@@ -158,9 +158,9 @@ export function createArcade({ scene, camera, loader }) {
             if (o.name === 'Led') { led = o; o.material = o.material.clone(); }
         });
         group.add(model);
-    }, undefined, () => { /* modèle introuvable : la console n'apparaîtra simplement pas */ });
+    }, undefined, () => { /* model not found: the console will simply not appear */ });
 
-    // Lumière bleutée de l'écran (créée tout de suite avec une intensité de 0 : en ajouter une plus tard ferait saccader)
+    // Bluish light of the screen (created right away with an intensity of 0: adding one later would make it stutter)
     const glow = new THREE.PointLight(0x6fb4ff, 0, 4, 2);
     glow.position.set(0, 0.7, 0); group.add(glow);
 
@@ -170,7 +170,7 @@ export function createArcade({ scene, camera, loader }) {
     group.scale.setScalar(0.95);
     scene.add(group);
 
-    // ----- états -----
+    // ----- states -----
     const S = { phase: 'hidden', t: 0, vy: 0, bounces: 0, y: 0, dust: [] };
     const REST_Y = 0;
 
@@ -194,7 +194,7 @@ export function createArcade({ scene, camera, loader }) {
     }
 
     function useScreenTexture() { if (screenMesh) { screenMesh.material.map = screen.tex; } }
-    // Le jeu (voir doom-launcher.js) donne son image : elle remplace celle de la console tant que la partie dure
+    // The game (see doom-launcher.js) gives its image: it replaces the one of the console as long as the game lasts
     document.addEventListener('arcade:screen', (e) => {
         if (S.phase !== 'on') { return; }
         screen.game = e.detail.canvas; screen.mode = 'game';
@@ -205,16 +205,16 @@ export function createArcade({ scene, camera, loader }) {
         if (S.phase === 'on') { screen.mode = 'menu'; screen.t = 0; }
     });
 
-    // Position de la caméra pour voir l'écran en grand (utilisée par scene.js pendant une partie)
+    // Position of the camera to see the screen big (used by scene.js during a game)
     const camTarget = new THREE.Vector3(), camSpot = new THREE.Vector3();
     function camPos(aspect) {
-        const back = aspect < 1.2 ? 1.9 : 1;                          // sur un écran étroit on recule pour que tout rentre
+        const back = aspect < 1.2 ? 1.9 : 1;                          // on a narrow screen we move back so that everything fits
         return camSpot.set(0, 0.144 + 0.95 * back, -0.02 + 0.62 * back).applyMatrix4(group.matrixWorld);
     }
     function camLook() { return camTarget.set(0, 0.144, -0.02).applyMatrix4(group.matrixWorld); }
     const playing = () => S.phase === 'on' && (screen.mode === 'loading' || screen.mode === 'game');
 
-    // Le bouton Quitter de l'écran : on regarde où le rayon touche l'écran (coordonnées uv de 0 à 1)
+    // The Quit button of the screen: we look where the ray touches the screen (uv coordinates from 0 to 1)
     function overQuit(ray) {
         if (!screenMesh || screen.mode !== 'game') { return false; }
         const hit = ray.intersectObject(screenMesh, false)[0];
@@ -234,7 +234,7 @@ export function createArcade({ scene, camera, loader }) {
 
     function update(dt) {
         screen.t += dt;
-        // poussière
+        // dust
         for (let i = S.dust.length - 1; i >= 0; i--) {
             const d = S.dust[i]; d.age += dt; const u = d.age / d.life;
             if (u >= 1) { scene.remove(d.sp); d.sp.material.dispose(); S.dust.splice(i, 1); continue; }
@@ -253,12 +253,12 @@ export function createArcade({ scene, camera, loader }) {
             group.rotation.z = Math.sin(S.t * 14) * 0.02 * Math.max(0, 1 - S.t);
             S.t += dt;
         } else if (S.phase === 'leaving') {
-            S.t += dt; S.vy += 16 * dt; S.y += S.vy * dt * (S.t > 0.2 ? 1 : -0.35);   // petit recul vers le bas, puis il repart en l'air
+            S.t += dt; S.vy += 16 * dt; S.y += S.vy * dt * (S.t > 0.2 ? 1 : -0.35);   // small recoil downwards, then it goes up in the air again
             group.position.y = S.y;
             if (S.y > 9) { group.visible = false; S.phase = 'hidden'; S.y = 0; }
         } else if (S.phase === 'on') {
             if (screen.mode === 'boot' && screen.t > 0.8) { screen.mode = 'menu'; screen.t = 0; glow.intensity = 2.4; }
-            if (screen.mode === 'loading') { screen.progress = Math.min(0.95, screen.progress + dt / 4); }      // la barre attend que le jeu soit prêt
+            if (screen.mode === 'loading') { screen.progress = Math.min(0.95, screen.progress + dt / 4); }      // the bar waits for the game to be ready
                         if (screen.mode === 'game') { screen.drawGame(); } else if (screen.mode !== 'off') { screen.draw(); }
             glow.intensity = screen.mode === 'boot' ? 4 * Math.random() : 2.4 + Math.sin(screen.t * 20) * 0.1;
         }

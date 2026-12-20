@@ -7,16 +7,16 @@ use PDO;
 use PDOStatement;
 
 /**
- * Classe de base des DAO : gère la connexion PDO et l'exécution des requêtes.
+ * Base class of the DAOs: handles the PDO connection and the execution of the queries.
  */
 abstract class BasePDODAO
 {
     private ?PDO $db = null;
 
     /**
-     * Exécute une requête SQL, préparée si des paramètres sont fournis.
-     * @param array<int, mixed>|null $params valeurs qui remplacent les "?" de la requête
-     * @throws \PDOException si la requête échoue
+     * Runs an SQL query, prepared if parameters are given.
+     * @param array<int, mixed>|null $params values that replace the "?" of the query
+     * @throws \PDOException if the query fails
      */
     protected function execRequest(string $sql, ?array $params = null): PDOStatement
     {
@@ -29,7 +29,7 @@ abstract class BasePDODAO
     }
 
     /**
-     * Crée la connexion PDO au premier appel, puis la réutilise.
+     * Creates the PDO connection on the first call, then reuses it.
      */
     private function getDB(): PDO
     {

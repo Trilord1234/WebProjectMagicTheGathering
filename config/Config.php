@@ -10,7 +10,7 @@ class Config
     private static ConfigMode $mode = ConfigMode::DEBUGMODE;
 
     /**
-     * Renvoie la valeur d'un paramètre de configuration
+     * Returns the value of a configuration parameter
      * @throws Exception
      */
     public static function get(string $nom, ?string $valeurParDefaut = null): ?string
@@ -19,7 +19,7 @@ class Config
     }
 
     /**
-     * Renvoie le tableau des paramètres en le chargeant au besoin
+     * Returns the array of parameters, loading it if needed
      * @throws Exception
      */
     private static function getParameter(): array
@@ -32,7 +32,7 @@ class Config
             };
 
             if (!file_exists($cheminFichier)) {
-                throw new Exception("Aucun fichier de configuration trouvé");
+                throw new Exception("No configuration file found");
             }
             self::$param = parse_ini_file($cheminFichier);
         }
@@ -40,7 +40,7 @@ class Config
     }
 
     /**
-     * Change le mode de configuration et réinitialise les paramètres
+     * Changes the configuration mode and resets the parameters
      */
     public static function setMode(ConfigMode $mode): void
     {

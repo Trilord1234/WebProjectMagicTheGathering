@@ -2,8 +2,8 @@
     'use strict';
 
     // =========================================================
-    // Carte agrandie (zoom) : s'ouvre depuis la scène 3D (scene.js)
-    // ou, sans 3D, depuis la liste simple des cartes.
+    // Enlarged card (zoom): opens from the 3D scene (scene.js)
+    // or, without 3D, from the simple list of cards.
     // =========================================================
     const ANIMATION_MS = 350;
     const zoom = document.getElementById('zoom');
@@ -11,10 +11,10 @@
     const zoomFlip = document.getElementById('zoom-flip');
     const zoomImg = document.getElementById('zoom-img');
     const zoomBack = zoom.querySelector('.zoom-back');
-    const defaultBack = zoomBack ? zoomBack.getAttribute('src') : '';      // le dos habituel des cartes
+    const defaultBack = zoomBack ? zoomBack.getAttribute('src') : '';      // the usual back of the cards
 
-    // Carte à deux faces (images Scryfall) : le dos de la carte est son autre face, dont l'adresse ne change que par "front" / "back".
-    // Si cette image n'existe pas (carte normale), on remet le dos habituel.
+    // Double-faced card (Scryfall images): the back of the card is its other face, whose address only differs by "front" / "back".
+    // If this image does not exist (normal card), the usual back is put back.
     function otherSide(url) {
         if (url.indexOf('/front/') !== -1) { return url.replace('/front/', '/back/'); }
         if (url.indexOf('/back/') !== -1) { return url.replace('/back/', '/front/'); }
@@ -25,25 +25,25 @@
         const other = otherSide(url);
         zoomBack.hidden = false;
         zoomBack.onerror = other === '' ? function () { zoomBack.hidden = true; } : function () {
-            zoomBack.onerror = function () { zoomBack.hidden = true; };      // le dos habituel est absent lui aussi : on le cache
+            zoomBack.onerror = function () { zoomBack.hidden = true; };      // the usual back is missing too: hide it
             zoomBack.src = defaultBack;
         };
         zoomBack.src = other || defaultBack;
     }
     let currentItem = null;
-    let currentRect = null;       // position écran de la carte qui a servi de départ
+    let currentRect = null;       // screen position of the card that was the starting point
     let onZoomClosed = null;
 
     function zoomIsOpen() {
         return !zoom.hidden;
     }
 
-    // Symboles de mana : codes de la police Mana qui existent (le reste reste écrit en texte)
+    // Mana symbols: codes of the Mana font that exist (the rest stays written as text)
     const SYMBOLS = new Set("0 1 10 100 1000000 11 12 13 14 15 16 17 18 19 2 20 2b 2g 2r 2u 2w 2x 3 3x 4 4x 5 5x 6 6x 7 8 9 b bg bgp bp br brp c cb cg chaos cr cu cw e fw g gp gu gup gw gwp p r rg rgp rp rw rwp s tap u ub ubp untap up ur urp w wb wbp wp wu wup x y z".split(' '));
-    let showSymbols = false;                 // affichage normal par défaut : {T}, {2}{U}...
-    try { showSymbols = localStorage.getItem('mtg-symbols') === '1'; } catch (e) { /* stockage indisponible : on garde le texte */ }
+    let showSymbols = false;                 // normal display by default: {T}, {2}{U}...
+    try { showSymbols = localStorage.getItem('mtg-symbols') === '1'; } catch (e) { /* storage unavailable: keep the text */ }
 
-    // "{W/U}" -> "wu", "{T}" -> "tap" ; vide si le symbole est inconnu
+    // "{W/U}" -> "wu", "{T}" -> "tap"; empty if the symbol is unknown
     function symbolCode(token) {
         let code = token.slice(1, -1).toLowerCase().replace(/\//g, '');
         if (code === 't') { code = 'tap'; }
@@ -51,7 +51,7 @@
         return SYMBOLS.has(code) ? code : '';
     }
 
-    // Écrit un texte de carte, avec les symboles dessinés si l'option est active
+    // Writes a card text, with the symbols drawn if the option is on
     function setRich(id, text) {
         const el = document.getElementById(id);
         el.textContent = '';
@@ -80,7 +80,7 @@
         el.hidden = text === '';
     }
 
-    // Place l'image agrandie à l'endroit (et à la taille) d'un rectangle donné
+    // Puts the enlarged image at the position (and size) of a given rectangle
     function placeOver(rect) {
         zoomCard.style.transition = 'none';
         zoomCard.style.transform = 'none';
@@ -89,11 +89,11 @@
         const dy = rect.top + rect.height / 2 - (target.top + target.height / 2);
         const scale = rect.width / target.width;
         zoomCard.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
-        zoomCard.getBoundingClientRect(); // force le navigateur à appliquer ce point de départ
+        zoomCard.getBoundingClientRect(); // makes the browser apply this starting point
         zoomCard.style.transition = 'transform ' + ANIMATION_MS + 'ms ease';
     }
 
-    // Anime l'image agrandie jusqu'à un rectangle
+    // Animates the enlarged image to a rectangle
     function moveTo(rect) {
         const target = zoomCard.getBoundingClientRect();
         const dx = rect.left + rect.width / 2 - (target.left + target.width / 2);
@@ -107,7 +107,7 @@
         zoomFlip.classList.toggle('flipped');
     }
 
-    // item : élément de la liste des cartes ; rectFrom : d'où la carte part (écran) ; closedCallback : appelé quand elle est rangée
+    // item: element of the list of cards; rectFrom: where the card starts from (screen); closedCallback: called when it is put away
     function openZoom(item, rectFrom, closedCallback) {
         const data = item.dataset;
         currentRect = rectFrom || item.getBoundingClientRect();
@@ -122,7 +122,7 @@
         setText('zoom-types', data.types);
 
         const meta = [data.rarity, data.extension];
-        if (data.illustrator) { meta.push('Illustration : ' + data.illustrator); }
+        if (data.illustrator) { meta.push('Illustration: ' + data.illustrator); }
         if (data.power !== '' && data.toughness !== '') { meta.push(data.power + ' / ' + data.toughness); }
         setText('zoom-meta', meta.join(' · '));
 
@@ -130,7 +130,7 @@
         document.getElementById('zoom-edit').href = 'index.php?action=edit-card&id=' + encodedId;
         document.getElementById('zoom-delete').href = 'index.php?action=del-card&id=' + encodedId;
 
-        // la carte s'ouvre toujours face visible
+        // the card always opens face up
         zoomFlip.style.transition = 'none';
         zoomFlip.classList.remove('flipped');
         zoomFlip.getBoundingClientRect();
@@ -140,7 +140,7 @@
         zoom.hidden = false;
         placeOver(currentRect);
         zoom.classList.add('open');
-        zoomCard.style.transform = 'none'; // la carte glisse vers le centre
+        zoomCard.style.transform = 'none'; // the card slides to the center
     }
 
     function closeZoom() {
@@ -149,7 +149,7 @@
         const callback = onZoomClosed;
         currentItem = null; currentRect = null; onZoomClosed = null;
 
-        zoomFlip.classList.remove('flipped'); // on la remet face visible avant de la ranger
+        zoomFlip.classList.remove('flipped'); // put it face up again before putting it away
         moveTo(rectBack);
         zoom.classList.remove('open');
 
@@ -159,7 +159,7 @@
         }, ANIMATION_MS);
     }
 
-    // Sans 3D : un clic sur une carte de la liste ouvre le zoom
+    // Without 3D: a click on a card of the list opens the zoom
     document.querySelectorAll('.card-item').forEach(function (item) {
         item.addEventListener('click', function () { openZoom(item); });
         item.addEventListener('keydown', function (event) {
@@ -169,17 +169,17 @@
 
     document.getElementById('zoom-turn').addEventListener('click', flipCard);
 
-    // Bouton : texte normal <-> symboles de mana
+    // Button: normal text <-> mana symbols
     const symbolsBtn = document.getElementById('zoom-symbols');
     function updateSymbolsBtn() {
-        const label = showSymbols ? 'Afficher le texte normal' : 'Afficher les symboles de mana';
+        const label = showSymbols ? 'Show the normal text' : 'Show the mana symbols';
         symbolsBtn.setAttribute('aria-pressed', showSymbols ? 'true' : 'false');
         symbolsBtn.title = label;
         symbolsBtn.setAttribute('aria-label', label);
     }
     symbolsBtn.addEventListener('click', function () {
         showSymbols = !showSymbols;
-        try { localStorage.setItem('mtg-symbols', showSymbols ? '1' : '0'); } catch (e) { /* tant pis, ce n'est qu'un confort */ }
+        try { localStorage.setItem('mtg-symbols', showSymbols ? '1' : '0'); } catch (e) { /* never mind, it is only a convenience */ }
         updateSymbolsBtn();
         refreshRich();
     });
@@ -190,14 +190,14 @@
         el.addEventListener('click', closeZoom);
     });
 
-    // Carte qui brûle : l'image est redessinée sur un canvas, pixel par pixel, du bas vers le haut.
-    // Quand le feu est fini, on va sur la route de suppression (index.php?action=del-card&id=...).
+    // Burning card: the image is redrawn on a canvas, pixel by pixel, from the bottom to the top.
+    // When the fire is over, we go to the delete route (index.php?action=del-card&id=...).
     let burning = false;
     function burnAndGo(href) {
         if (burning) { return; }
         const box = zoomFlip.getBoundingClientRect();
         const cw = Math.round(box.width), ch = Math.round(box.height);
-        const M = 90;                                              // marge autour de la carte pour les flammes
+        const M = 90;                                              // margin around the card for the flames
         const cv = document.createElement('canvas');
         cv.width = cw + 2 * M; cv.height = ch + 2 * M;
         cv.style.cssText = 'position:fixed;left:' + (box.left - M) + 'px;top:' + (box.top - M) + 'px;width:' + cv.width + 'px;height:' + cv.height + 'px;pointer-events:none;z-index:60';
@@ -209,7 +209,7 @@
         zoomFlip.style.transition = 'none'; zoomFlip.style.visibility = 'hidden';
         zoomFlip.getBoundingClientRect();
 
-        // bruit lisse : c'est lui qui donne la forme irrégulière du feu
+        // smooth noise: it gives the irregular shape of the fire
         function makeNoise(gw, gh) { const a = new Float32Array((gw + 1) * (gh + 1)); for (let i = 0; i < a.length; i++) { a[i] = Math.random(); } return { a, gw, gh }; }
         function sample(n, u, v) {
             const x = u * n.gw, y = v * n.gh, x0 = Math.min(n.gw - 1, Math.floor(x)), y0 = Math.min(n.gh - 1, Math.floor(y));
@@ -225,11 +225,11 @@
             for (let x = 0; x < cw; x++) {
                 const u = x / cw, v = y / ch;
                 const n = sample(n1, u, v) * 0.55 + sample(n2, u, v) * 0.3 + sample(n3, u, v) * 0.15;
-                field[y * cw + x] = n * 0.3 + (1 - v) * 0.7;       // le bas brûle en premier
+                field[y * cw + x] = n * 0.3 + (1 - v) * 0.7;       // the bottom burns first
             }
         }
-        // Le feu ne lit jamais les pixels de l'image (elle vient d'un autre site : le navigateur l'interdit).
-        // On dessine l'image, puis on gomme la partie brûlée et on peint le bord incandescent par-dessus.
+        // The fire never reads the pixels of the image (it comes from another site: the browser forbids it).
+        // We draw the image, then erase the burnt part and paint the glowing edge on top.
         const maskC = document.createElement('canvas'); maskC.width = cw; maskC.height = ch;
         const ovC = document.createElement('canvas'); ovC.width = cw; ovC.height = ch;
         const mg = maskC.getContext('2d'), og = ovC.getContext('2d');
@@ -252,15 +252,15 @@
             const th = -0.04 + p * 1.0;
             for (let i = 0, k = 0; i < field.length; i++, k += 4) {
                 const d = field[i] - th;
-                if (d < 0) { m[k + 3] = 255; o[k + 3] = 0; continue; }          // brûlé : on gommera ce pixel
+                if (d < 0) { m[k + 3] = 255; o[k + 3] = 0; continue; }          // burnt: this pixel will be erased
                 m[k + 3] = 0;
-                if (d < 0.02) {                                     // le front du feu : braise jaune/orange
+                if (d < 0.02) {                                     // the fire front: yellow/orange ember
                     const t = d / 0.02;
                     o[k] = 255; o[k + 1] = 210 - 120 * t; o[k + 2] = 80 - 60 * t; o[k + 3] = 255;
-                } else if (d < 0.07) {                              // papier carbonisé
+                } else if (d < 0.07) {                              // charred paper
                     const t = (d - 0.02) / 0.05;
                     o[k] = 30; o[k + 1] = 14; o[k + 2] = 8; o[k + 3] = 255 * (1 - t * t);
-                } else if (d < 0.12) {                              // léger brunissement avant le feu
+                } else if (d < 0.12) {                              // slight browning before the fire
                     const t = (d - 0.07) / 0.05;
                     o[k] = 60; o[k + 1] = 28; o[k + 2] = 10; o[k + 3] = 110 * (1 - t);
                 } else { o[k + 3] = 0; }
@@ -275,7 +275,7 @@
             g.globalCompositeOperation = 'source-atop'; g.drawImage(ovC, M, M);
             g.globalCompositeOperation = 'source-over';
 
-            // particules : on en fait naître là où le feu avance
+            // particles: some are born where the fire moves forward
             if (p < 1) {
                 for (let tries = 0, made = 0; tries < 160 && made < 3; tries++) {
                     const x = Math.floor(Math.random() * cw), y = Math.floor(Math.random() * ch), i = y * cw + x, d = field[i] - th;
@@ -307,15 +307,15 @@
             }
             g.globalCompositeOperation = 'source-over';
             if (p < 1 || parts.length > 0) { window.requestAnimationFrame(frame); }
-            else { window.location.href = href; }                  // fini : on va sur la route de suppression
+            else { window.location.href = href; }                  // done: go to the delete route
         }
         window.requestAnimationFrame(frame);
     }
 
-    // Confirmation avant de supprimer, puis la carte brûle et on passe sur del-card
+    // Confirmation before deleting, then the card burns and we go to del-card
     document.getElementById('zoom-delete').addEventListener('click', function (event) {
         event.preventDefault();
-        if (!window.confirm('Supprimer cette carte ?')) { return; }
+        if (!window.confirm('Delete this card?')) { return; }
         burnAndGo(this.href);
     });
 
@@ -323,7 +323,7 @@
         if (event.key === 'Escape' && !burning) { closeZoom(); }
     });
 
-    // Utilisé par la scène 3D
+    // Used by the 3D scene
     const api = {
         openCard: openZoom,
         isZoomOpen: zoomIsOpen

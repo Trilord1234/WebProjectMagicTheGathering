@@ -8,7 +8,7 @@ use services\CardService;
 use Twig\Environment;
 
 /**
- * Contrôleur des pages générales : accueil, logs, connexion et erreurs.
+ * Controller for the general pages: home, logs, login and errors.
  */
 class MainController
 {
@@ -24,8 +24,8 @@ class MainController
     }
 
     /**
-     * Affiche l'accueil avec toutes les cartes.
-     * Le message (résultat d'une action) est affiché au-dessus du classeur.
+     * Shows the home page with all the cards.
+     * The message (result of an action) is shown above the binder.
      */
     public function index(?Message $message = null): void
     {
@@ -38,8 +38,8 @@ class MainController
     }
 
     /**
-     * Affiche la page des logs : la liste des mois disponibles et les lignes du mois choisi.
-     * Sans mois ni année, le log le plus récent est affiché.
+     * Shows the logs page: the list of available months and the lines of the chosen month.
+     * Without a month or a year, the most recent log is shown.
      */
     public function displayLogs(?int $month = null, ?int $year = null): void
     {
@@ -62,7 +62,7 @@ class MainController
     }
 
     /**
-     * Affiche la page de connexion.
+     * Shows the login page.
      */
     public function displayLogin(): void
     {
@@ -72,13 +72,13 @@ class MainController
     }
     
     /**
-     * Affiche la page d'erreur avec le code HTTP donné.
+     * Shows the error page with the given HTTP code.
      */
     public function displayError(string $message, int $code = 500): void
     {
         http_response_code($code);
         echo $this->templates->render('error.twig', [
-            'title' => 'Erreur ' . $code,
+            'title' => 'Error ' . $code,
             'code' => $code,
             'message' => $message,
         ]);

@@ -1,8 +1,8 @@
 // =========================================================
-// Lance Doom (version shareware) quand on clique sur l'écran de la console.
-// Le moteur est dans public/doom/doom.js, le jeu dans public/doom/doom1.wad.
-// Le jeu est dessiné sur l'écran 3D de la console (voir arcade.js) ; la caméra s'approche de la console (voir scene.js).
-// Les touches vont à un élément caché qui a le focus ; le bouton "Quitter" dessiné sur l'écran (ou Quit Game dans le menu de Doom) arrête la partie.
+// Starts Doom (shareware version) when the screen of the console is clicked.
+// The engine is in public/doom/doom.js, the game in public/doom/doom1.wad.
+// The game is drawn on the 3D screen of the console (see arcade.js); the camera moves close to the console (see scene.js).
+// The keys go to a hidden element that has the focus; the "Quit" button drawn on the screen (or Quit Game in the Doom menu) stops the game.
 // =========================================================
 const BASE = 'public/doom/';
 
@@ -25,8 +25,8 @@ function addStyle() {
 }
 
 export function closeDoom() {
-    token++;                                                  // annule un lancement encore en cours de chargement
-    if (game) { try { game.quit(); } catch (e) { /* déjà arrêté */ } game = null; }
+    token++;                                                  // cancels a start that is still loading
+    if (game) { try { game.quit(); } catch (e) { /* already stopped */ } game = null; }
     for (const el of [keys, help]) { if (el) { el.remove(); } }
     keys = help = null;
     document.dispatchEvent(new CustomEvent('arcade:stop'));
@@ -40,13 +40,13 @@ export async function openDoom() {
     keys = document.createElement('div');
     keys.id = 'doom-keys';
     keys.tabIndex = 0;
-    // Le clavier appartient au jeu : on empêche la taverne derrière (code Konami, Entrée = ouvrir le classeur…) de le recevoir
+    // The keyboard belongs to the game: the tavern behind (Konami code, Enter = open the binder...) must not receive it
     for (const type of ['keydown', 'keyup', 'keypress']) { keys.addEventListener(type, (e) => e.stopPropagation()); }
     document.body.appendChild(keys);
 
     help = document.createElement('div');
     help.id = 'doom-help';
-    help.textContent = 'Flèches : bouger · Ctrl : tirer · Espace : ouvrir une porte · Maj : courir · Échap : menu du jeu';
+    help.textContent = 'Arrows: move · Ctrl: shoot · Space: open a door · Shift: run · Esc: game menu';
     document.body.appendChild(help);
 
     try {
@@ -55,7 +55,7 @@ export async function openDoom() {
         game = await startDoom(keys, BASE, closeDoom);
         if (mine !== token) { game.quit(); game = null; return; }
         keys.focus({ preventScroll: true });
-        // Doom n'écoute le clavier que tant que cet élément a le focus : s'il le perd, on le lui rend tout de suite
+        // Doom only listens to the keyboard while this element has the focus: if it loses it, it is given back right away
         keys.addEventListener('blur', () => setTimeout(keepFocus, 0));
         const canvas = keys.querySelector('canvas');
         document.dispatchEvent(new CustomEvent('arcade:screen', { detail: { canvas } }));
@@ -66,11 +66,11 @@ export async function openDoom() {
 }
 
 document.addEventListener('arcade:start', openDoom);
-document.addEventListener('arcade:quit', closeDoom);           // la console est repartie : on arrête la partie
+document.addEventListener('arcade:quit', closeDoom);           // the console left: the game is stopped
 
-// Pendant la partie, le clavier reste au jeu : cliquer sur l'écran, sur la scène ou sur un bouton ne doit pas lui retirer le focus
+// During the game, the keyboard stays with the game: clicking on the screen, on the scene or on a button must not take the focus away
 function keepFocus() { if (keys && game && document.activeElement !== keys) { keys.focus({ preventScroll: true }); } }
-document.addEventListener('mousedown', (e) => { if (keys) { e.preventDefault(); } }, true);   // empêche le clic de déplacer le focus
+document.addEventListener('mousedown', (e) => { if (keys) { e.preventDefault(); } }, true);   // prevents the click from moving the focus
 document.addEventListener('click', keepFocus, true);
 window.addEventListener('focus', keepFocus);
 document.addEventListener('visibilitychange', keepFocus);

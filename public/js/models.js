@@ -1,17 +1,17 @@
 // =========================================================
-// Modèles 3D du classeur et de la taverne.
-// Tout est construit par le code (formes de base, courbes, textures
-// dessinées). Cette même base sert à fabriquer les fichiers .glb du
-// dossier public/models/ (voir tools/export-models.html).
-// 1 unité ≈ 10 cm.
+// 3D models of the binder and of the tavern.
+// Everything is built by the code (basic shapes, curves, drawn
+// textures). This same base is used to make the .glb files of the
+// public/models/ folder (see tools/export-models.html).
+// 1 unit ≈ 10 cm.
 // =========================================================
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './jsm/geometries/RoundedBoxGeometry.js';
 
-export const W = 2.2, H = 3.0, T = 0.72, C = 0.07;     // classeur : largeur, hauteur, épaisseur, couverture
-export const SPINE_X = -W / 2 + 0.12;                  // centre de la charnière
+export const W = 2.2, H = 3.0, T = 0.72, C = 0.07;     // binder: width, height, thickness, cover
+export const SPINE_X = -W / 2 + 0.12;                  // center of the hinge
 
-// ---------- Outils ----------
+// ---------- Tools ----------
 function makeCanvas(w, h) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -31,7 +31,7 @@ function tex(canvasEl, rx, ry, srgb = true) {
     return t;
 }
 
-// Transforme une image de relief (niveaux de gris) en "normal map"
+// Turns a relief image (gray levels) into a "normal map"
 function heightToNormal(src, strength) {
     const w = src.width, h = src.height;
     const [c, g] = makeCanvas(w, h);
@@ -54,12 +54,12 @@ function heightToNormal(src, strength) {
     return c;
 }
 
-// Grain de cuir : relief + couleur
+// Leather grain: relief + color
 function leatherMaps(seed, repeat) {
     const [h, hg] = makeCanvas(256, 256);
     hg.fillStyle = '#808080'; hg.fillRect(0, 0, 256, 256);
     const r = rand(seed);
-    for (let i = 0; i < 5000; i++) {                       // petits creux irréguliers
+    for (let i = 0; i < 5000; i++) {                       // small irregular hollows
         const x = r() * 256, y = r() * 256, rad = 1 + r() * 2.5;
         const gr = hg.createRadialGradient(x, y, 0, x, y, rad);
         gr.addColorStop(0, 'rgba(40,40,40,.5)'); gr.addColorStop(1, 'rgba(40,40,40,0)');
@@ -80,7 +80,7 @@ function woodMaps(seed) {
     const base = 82 + r() * 20;
     g.fillStyle = `rgb(${base + 40},${base + 4},${base - 34})`; g.fillRect(0, 0, 1024, 256);
     hg.fillStyle = '#808080'; hg.fillRect(0, 0, 1024, 256);
-    for (let i = 0; i < 160; i++) {                        // veines
+    for (let i = 0; i < 160; i++) {                        // veins
         const y = r() * 256, amp = 2 + r() * 4, ph = r() * 9;
         const dark = r() < 0.55;
         g.strokeStyle = dark ? `rgba(40,20,6,${0.08 + r() * 0.2})` : `rgba(190,130,70,${0.06 + r() * 0.12})`;
@@ -92,7 +92,7 @@ function woodMaps(seed) {
             ctx.stroke();
         });
     }
-    for (let k = 0; k < 2; k++) {                          // nœuds
+    for (let k = 0; k < 2; k++) {                          // knots
         const kx = 100 + r() * 800, ky = 60 + r() * 140;
         [g, hg].forEach((ctx, idx) => {
             const gr = ctx.createRadialGradient(kx, ky, 2, kx, ky, 34);
@@ -104,7 +104,7 @@ function woodMaps(seed) {
     return { map: tex(c), normalMap: tex(heightToNormal(h, 2.6), 0, 0, false) };
 }
 
-// Douelles de bois (planches verticales d'une chope)
+// Wooden staves (vertical planks of a mug)
 function staveTexture() {
     const [c, g] = makeCanvas(512, 256);
     const r = rand(31), n = 14, sw = 512 / n;
@@ -112,19 +112,19 @@ function staveTexture() {
         const base = 88 + r() * 26;
         g.fillStyle = `rgb(${base + 44},${base + 6},${base - 30})`;
         g.fillRect(i * sw, 0, sw, 256);
-        for (let k = 0; k < 14; k++) {                       // veines verticales
+        for (let k = 0; k < 14; k++) {                       // vertical veins
             const x = i * sw + r() * sw;
             g.strokeStyle = `rgba(${r() < 0.5 ? '40,20,6' : '190,130,70'},${0.1 + r() * 0.2})`;
             g.lineWidth = 0.6 + r() * 1.6;
             g.beginPath(); g.moveTo(x, 0);
             g.bezierCurveTo(x + (r() - 0.5) * 6, 80, x + (r() - 0.5) * 6, 170, x + (r() - 0.5) * 4, 256); g.stroke();
         }
-        g.fillStyle = 'rgba(20,8,0,.8)'; g.fillRect(i * sw, 0, 2.5, 256);   // joint entre douelles
+        g.fillStyle = 'rgba(20,8,0,.8)'; g.fillRect(i * sw, 0, 2.5, 256);   // joint between staves
     }
     return tex(c);
 }
 
-// ---------- Matériaux ----------
+// ---------- Materials ----------
 export function makeMaterials() {
     const lea = leatherMaps(11, 3);
     const leaSpine = leatherMaps(12, 1);
@@ -170,14 +170,14 @@ function parchmentTexture() {
     const [c, g] = makeCanvas(512, 380);
     const r = rand(99);
     g.fillStyle = '#e6d2a2'; g.fillRect(0, 0, 512, 380);
-    for (let i = 0; i < 40; i++) {                         // taches
+    for (let i = 0; i < 40; i++) {                         // stains
         const x = r() * 512, y = r() * 380, rad = 20 + r() * 60;
         const gr = g.createRadialGradient(x, y, 0, x, y, rad);
         gr.addColorStop(0, 'rgba(150,100,40,.18)'); gr.addColorStop(1, 'rgba(150,100,40,0)');
         g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     }
     g.strokeStyle = 'rgba(40,25,10,.75)'; g.lineWidth = 2.2; g.lineCap = 'round';
-    for (let line = 0; line < 11; line++) {                // faux texte manuscrit
+    for (let line = 0; line < 11; line++) {                // fake handwritten text
         let x = 50; const y = 60 + line * 26;
         while (x < 450 - (line % 4) * 40) {
             const len = 8 + r() * 30;
@@ -189,7 +189,7 @@ function parchmentTexture() {
     return tex(c);
 }
 
-// Plaque dorée du dos (motif de nœud dessiné ici, original)
+// Golden plate of the spine (knot pattern drawn here, original)
 function plateTexture() {
     const [c, g] = makeCanvas(256, 512);
     const gr = g.createLinearGradient(0, 0, 256, 512);
@@ -198,7 +198,7 @@ function plateTexture() {
     g.strokeStyle = '#6b4e08'; g.lineWidth = 6; g.strokeRect(14, 14, 228, 484);
     g.lineWidth = 3; g.strokeRect(26, 26, 204, 460);
     g.strokeStyle = '#7a5a0c'; g.lineWidth = 7; g.lineCap = 'round';
-    for (let k = 0; k < 3; k++) {                          // entrelacs : trois ovales croisés
+    for (let k = 0; k < 3; k++) {                          // interlacing: three crossed ovals
         g.save(); g.translate(128, 256); g.rotate((k * Math.PI) / 3);
         g.beginPath(); g.ellipse(0, 0, 92, 42, 0, 0, Math.PI * 2); g.stroke(); g.restore();
     }
@@ -206,7 +206,7 @@ function plateTexture() {
     return tex(c);
 }
 
-// ---------- Aides de géométrie ----------
+// ---------- Geometry helpers ----------
 function mesh(geo, mat, name, cast = true) {
     const m = new THREE.Mesh(geo, mat);
     if (name) { m.name = name; }
@@ -218,12 +218,12 @@ function lathe(points, segs = 40) {
     return new THREE.LatheGeometry(points.map((p) => new THREE.Vector2(p[0], p[1])), segs);
 }
 
-// ---------- Classeur ----------
+// ---------- Binder ----------
 export function buildBinder(M) {
     const g = new THREE.Group(); g.name = 'Binder';
-    const a = 0.22, b = T / 2;                              // demi-largeur / demi-épaisseur du dos arrondi
+    const a = 0.22, b = T / 2;                              // half-width / half-thickness of the rounded spine
 
-    // Dos : demi-ellipse arrondie (cuir) + bandes dorées en relief + plaque
+    // Spine: rounded half-ellipse (leather) + gold bands in relief + plate
     const spineGeo = new THREE.CylinderGeometry(1, 1, H, 40, 1, true, Math.PI, Math.PI);
     spineGeo.rotateX(Math.PI / 2);
     const spine = mesh(spineGeo, M.spine, 'Spine');
@@ -243,7 +243,7 @@ export function buildBinder(M) {
     plate.scale.set(a + 0.02, b + 0.02, 1); plate.position.set(SPINE_X, 0, 1.02);
     g.add(plate);
 
-    // Couverture arrière + bloc de pages
+    // Back cover + block of pages
     const bodyW = W / 2 - SPINE_X;
     const back = mesh(new RoundedBoxGeometry(bodyW, C, H, 3, 0.025), M.leather, 'BackCover');
     back.position.set(SPINE_X + bodyW / 2, -T / 2 + C / 2, 0);
@@ -253,7 +253,7 @@ export function buildBinder(M) {
     pages.position.set(SPINE_X + 0.05 + (bodyW - 0.2) / 2, 0, 0);
     g.add(pages);
 
-    // Couverture avant : pivote autour de la charnière
+    // Front cover: pivots around the hinge
     const cover = new THREE.Group(); cover.name = 'Cover';
     cover.position.set(SPINE_X, T / 2 - C / 2, 0);
     g.add(cover);
@@ -263,7 +263,7 @@ export function buildBinder(M) {
     const lining = mesh(new THREE.PlaneGeometry(bodyW - 0.16, H - 0.16), M.lining, 'CoverLining', false);
     lining.rotation.x = Math.PI / 2; lining.position.set(bodyW / 2, -C / 2 - 0.003, 0);
     cover.add(lining);
-    // filet gaufré + points de couture sur le dessus
+    // embossed fillet + stitching points on the top
     const [dc, dg] = makeCanvas(512, 720);
     dg.strokeStyle = 'rgba(0,0,0,.45)'; dg.lineWidth = 3; dg.setLineDash([]);
     dg.strokeRect(22, 22, 468, 676);
@@ -272,7 +272,7 @@ export function buildBinder(M) {
         new THREE.MeshStandardMaterial({ map: tex(dc), transparent: true, roughness: 0.6 }), 'CoverEdgeLine', false);
     detail.rotation.x = -Math.PI / 2; detail.position.set(bodyW / 2, C / 2 + 0.002, 0);
     cover.add(detail);
-    // élastique noir
+    // black elastic
     const ex = bodyW - 0.62;
     const el = new THREE.Group(); el.name = 'Elastic';
     const eTop = mesh(new RoundedBoxGeometry(0.17, 0.02, H + 0.03, 2, 0.008), M.elastic, 'ElasticTop');
@@ -285,15 +285,15 @@ export function buildBinder(M) {
     return g;
 }
 
-// ---------- Boîte (étui) ----------
+// ---------- Box (case) ----------
 export function buildSlipcase(M) {
     const g = new THREE.Group(); g.name = 'Slipcase';
     const wall = 0.07;
-    const iw = H + 0.14, ih = T + 0.14, il = W + 0.12;     // le classeur entre par la reliure : sa largeur suit le sens de glissement
+    const iw = H + 0.14, ih = T + 0.14, il = W + 0.12;     // the binder enters by the spine: its width follows the sliding direction
     const bw = iw + wall * 2, bh = ih + wall * 2, bl = il + wall;
     const mat = M.leather.clone(); mat.color.set(0xd6a892);
 
-    // panneau avec encoche en U côté ouverture (dessus et dessous)
+    // panel with a U-shaped notch on the opening side (top and bottom)
     function panel(withNotch) {
         const s = new THREE.Shape();
         const hw = bw / 2, hl = bl / 2, nw = 0.38, nd = 0.5;
@@ -320,7 +320,7 @@ export function buildSlipcase(M) {
     return g;
 }
 
-// ---------- Chope en bois (douelles + cerclages de fer) ----------
+// ---------- Wooden mug (staves + iron hoops) ----------
 export function buildMug(M) {
     const g = new THREE.Group(); g.name = 'Mug';
     const body = mesh(lathe([[0, 0], [0.45, 0], [0.47, 0.03], [0.5, 0.12], [0.53, 0.5], [0.55, 0.95], [0.57, 0.99], [0.57, 1.03], [0.5, 1.03], [0.5, 0.97],
@@ -337,7 +337,7 @@ export function buildMug(M) {
     const foam = new THREE.Group(); foam.name = 'Foam';
     foam.add(mesh(lathe([[0, 0.84], [0.49, 0.84], [0.51, 0.92], [0.49, 0.99], [0, 1.0]]), M.foam, 'FoamBase', false));
     const r = rand(21);
-    for (let i = 0; i < 26; i++) {                           // bulles de mousse
+    for (let i = 0; i < 26; i++) {                           // foam bubbles
         const ang = r() * Math.PI * 2, rad = r() * 0.42;
         const bub = mesh(new THREE.SphereGeometry(0.035 + r() * 0.05, 12, 10), M.foam, 'Bubble' + i, false);
         bub.position.set(Math.cos(ang) * rad, 0.99 + r() * 0.05, Math.sin(ang) * rad);
@@ -351,7 +351,7 @@ export function buildMug(M) {
     return g;
 }
 
-// ---------- Chandelier + bougie ----------
+// ---------- Candlestick + candle ----------
 export function buildCandle(M) {
     const g = new THREE.Group(); g.name = 'Candle';
     const holder = mesh(lathe([[0, 0], [0.5, 0], [0.54, 0.04], [0.5, 0.09], [0.3, 0.12], [0.1, 0.2], [0.08, 0.5], [0.13, 0.56],
@@ -372,7 +372,7 @@ export function buildCandle(M) {
     return g;
 }
 
-// ---------- Dé ----------
+// ---------- Die ----------
 export function buildDie(M, bodyColor, pipColor, name) {
     const g = new THREE.Group(); g.name = name || 'Die';
     const s = 0.34;
@@ -401,7 +401,7 @@ export function buildDie(M, bodyColor, pipColor, name) {
     return g;
 }
 
-// ---------- Pièce ----------
+// ---------- Coin ----------
 export function buildCoin(M) {
     const g = lathe([[0, 0], [0.15, 0], [0.18, 0.006], [0.18, 0.032], [0.165, 0.036], [0.165, 0.022], [0.1, 0.02], [0.1, 0.03], [0.05, 0.03], [0.05, 0.02], [0, 0.02]], 28);
     const m = mesh(g, M.gold, 'Coin');
@@ -414,13 +414,13 @@ export function buildTable(M) {
     const r = rand(3);
     const planks = 8, pw = 15 / planks;
     for (let i = 0; i < planks; i++) {
-        const mat = M.wood.clone();                           // même image pour toutes les planches (fichier plus léger)
+        const mat = M.wood.clone();                           // same image for all the planks (lighter file)
         mat.color.setScalar(0.78 + r() * 0.3);
         const p = mesh(new RoundedBoxGeometry(24, 1, pw - 0.04, 2, 0.04), mat, 'Plank' + i, false);
         p.position.set(0, -0.5 + (r() - 0.5) * 0.015, -8.5 + pw * (i + 0.5));
         g.add(p);
     }
-    // clous
+    // nails
     for (let i = 0; i < planks; i++) {
         [-9, 9].forEach((x) => {
             const n = mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.02, 10), M.iron, `Nail${i}_${x}`, false);
@@ -431,7 +431,7 @@ export function buildTable(M) {
     return g;
 }
 
-// ---------- Bouteille ----------
+// ---------- Bottle ----------
 export function buildBottle(M) {
     const g = new THREE.Group(); g.name = 'Bottle';
     const body = mesh(lathe([[0, 0], [0.36, 0], [0.4, 0.05], [0.4, 1.0], [0.36, 1.25], [0.14, 1.55], [0.12, 1.95], [0.15, 2.0], [0.15, 2.08], [0.11, 2.08], [0, 2.0]]), M.glass, 'BottleGlass');
@@ -445,13 +445,13 @@ export function buildBottle(M) {
     return g;
 }
 
-// ---------- Parchemin ----------
+// ---------- Scroll ----------
 export function buildScroll(M) {
     const g = new THREE.Group(); g.name = 'Scroll';
     const geo = new THREE.PlaneGeometry(2.2, 1.6, 30, 4);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {                    // bords qui se relèvent légèrement
+    for (let i = 0; i < pos.count; i++) {                    // edges that lift up slightly
         const x = pos.getX(i);
         const curl = Math.pow(Math.max(0, Math.abs(x) - 0.65) / 0.45, 2);
         pos.setY(i, 0.012 + curl * 0.18 + Math.sin(i * 1.7) * 0.003);
@@ -461,7 +461,7 @@ export function buildScroll(M) {
     return g;
 }
 
-// ---------- Encrier + plume ----------
+// ---------- Inkwell + feather ----------
 export function buildInkwell(M) {
     const g = new THREE.Group(); g.name = 'Inkwell';
     g.add(mesh(lathe([[0, 0], [0.3, 0], [0.34, 0.05], [0.34, 0.3], [0.26, 0.42], [0.18, 0.44], [0.18, 0.5], [0.22, 0.52], [0.22, 0.54], [0.12, 0.54], [0.12, 0.44], [0, 0.44]]), M.glass.clone(), 'InkBottle'));
@@ -477,7 +477,7 @@ export function buildInkwell(M) {
     return g;
 }
 
-// ---------- Tonneau ----------
+// ---------- Barrel ----------
 export function buildBarrel(M) {
     const g = new THREE.Group(); g.name = 'Barrel';
     const pts = [];

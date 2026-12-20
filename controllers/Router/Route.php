@@ -5,8 +5,8 @@ namespace controllers\Router;
 use Exception;
 
 /**
- * Une route sait quoi faire pour une action de l'adresse (index.php?action=...).
- * Chaque route fille appelle le bon contrôleur.
+ * A route knows what to do for an action of the address (index.php?action=...).
+ * Each child route calls the right controller.
  */
 abstract class Route
 {
@@ -18,9 +18,9 @@ abstract class Route
     }
 
     /**
-     * Appelle get() ou post() selon la méthode de la requête.
+     * Calls get() or post() depending on the request method.
      *
-     * @param array<string, mixed> $params paramètres de l'adresse (GET) ou du formulaire (POST)
+     * @param array<string, mixed> $params parameters of the address (GET) or of the form (POST)
      */
     public function action(array $params = [], string $method = 'GET'): void
     {
@@ -32,7 +32,7 @@ abstract class Route
     }
 
     /**
-     * Récupère un paramètre, ou lève une exception s'il manque.
+     * Gets a parameter, or throws an exception if it is missing.
      *
      * @param array<string, mixed> $array
      * @throws Exception
@@ -40,10 +40,10 @@ abstract class Route
     protected function getParam(array $array, string $paramName, bool $canBeEmpty = true): mixed
     {
         if (!isset($array[$paramName])) {
-            throw new Exception("Paramètre '$paramName' absent");
+            throw new Exception("Parameter '$paramName' is missing");
         }
         if (!$canBeEmpty && empty($array[$paramName])) {
-            throw new Exception("Paramètre '$paramName' vide");
+            throw new Exception("Parameter '$paramName' is empty");
         }
         return $array[$paramName];
     }

@@ -5,7 +5,7 @@ namespace exceptions;
 use Exception;
 
 /**
- * Levée quand une carte demandée n'existe pas en base.
+ * Thrown when a requested card does not exist in the database.
  */
 class CardNotFoundException extends Exception
 {

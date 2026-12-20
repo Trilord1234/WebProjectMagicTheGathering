@@ -3,8 +3,8 @@
 namespace services;
 
 /**
- * Écrit et lit les logs des actions faites en base de données.
- * Un fichier par mois : logs/MTG_MM_YYYY.log
+ * Writes and reads the logs of the actions done in the database.
+ * One file per month: logs/MTG_MM_YYYY.log
  */
 class LogService
 {
@@ -18,7 +18,7 @@ class LogService
     private string $logDir;
 
     /**
-     * @param string|null $logDir dossier des logs (par défaut : logs/ à la racine, un autre dossier sert aux tests)
+     * @param string|null $logDir logs folder (default: logs/ at the root, another folder is used by the tests)
      */
     public function __construct(?string $logDir = null)
     {
@@ -26,8 +26,8 @@ class LogService
     }
 
     /**
-     * Ajoute une ligne dans le fichier de log du mois en cours.
-     * Le dossier logs est créé s'il n'existe pas encore.
+     * Adds a line in the log file of the current month.
+     * The logs folder is created if it does not exist yet.
      */
     public function log(string $action, string $status, string $details): void
     {
@@ -41,7 +41,7 @@ class LogService
     }
 
     /**
-     * Retourne les mois qui ont un fichier de log, du plus récent au plus ancien.
+     * Returns the months that have a log file, from the most recent to the oldest.
      * @return array<int, array{month: int, year: int}>
      */
     public function getAvailableLogs(): array
@@ -58,7 +58,7 @@ class LogService
     }
 
     /**
-     * Retourne les lignes du log d'un mois (tableau vide si le fichier n'existe pas).
+     * Returns the lines of the log of a month (empty array if the file does not exist).
      * @return string[]
      */
     public function read(int $month, int $year): array
@@ -71,8 +71,8 @@ class LogService
     }
 
     /**
-     * Construit le chemin du fichier de log d'un mois.
-     * Mois et année sont des entiers, donc aucun risque avec le chemin.
+     * Builds the path of the log file of a month.
+     * Month and year are integers, so there is no risk with the path.
      */
     private function getLogPath(int $month, int $year): string
     {

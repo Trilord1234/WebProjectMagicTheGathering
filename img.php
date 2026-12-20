@@ -1,8 +1,8 @@
 <?php
-// Relais d'images : sert une image de carte depuis le serveur.
-// Utilisé uniquement si le navigateur refuse de charger l'image directement
-// dans la scène 3D (sites sans autorisation "CORS").
-// Sécurité : seuls les sites de la liste ci-dessous sont autorisés.
+// Image relay: serves a card image from the server.
+// Used only if the browser refuses to load the image directly
+// in the 3D scene (sites without "CORS" permission).
+// Security: only the sites in the list below are allowed.
 
 const ALLOWED_HOSTS = ['gatherer-static.wizards.com', 'cards.scryfall.io'];
 

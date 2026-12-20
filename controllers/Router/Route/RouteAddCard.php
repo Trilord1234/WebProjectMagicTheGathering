@@ -7,7 +7,7 @@ use controllers\CardController;
 use controllers\Router\Route;
 
 /**
- * Route "add-card" : affiche le formulaire d'ajout (GET) et enregistre la carte (POST).
+ * Route "add-card" : shows the add form (GET) and saves the card (POST).
  */
 class RouteAddCard extends Route
 {
@@ -37,7 +37,7 @@ class RouteAddCard extends Route
                 'rarity' => $this->getParam($params, 'rarity', false),
                 'flavortext' => $this->getParam($params, 'flavortext'),
                 'textbox' => $this->getParam($params, 'textbox'),
-                // Un champ vide devient null, sinon un nombre entier
+                // An empty field becomes null, otherwise an integer
                 'power' => $power === '' ? null : (int) $power,
                 'toughness' => $toughness === '' ? null : (int) $toughness,
                 'extension' => intval($this->getParam($params, 'extension', false)),
@@ -45,7 +45,7 @@ class RouteAddCard extends Route
                 'url_img' => $this->getParam($params, 'url_img', false),
             ];
         } catch (Exception $e) {
-            $this->controller->displayAddCard('Le formulaire est incomplet.');
+            $this->controller->displayAddCard('The form is incomplete.');
             return;
         }
 

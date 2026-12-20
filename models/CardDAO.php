@@ -5,12 +5,12 @@ namespace models;
 use exceptions\CardNotFoundException;
 
 /**
- * Accès aux cartes dans la base de données.
+ * Access to the cards in the database.
  */
 class CardDAO extends BasePDODAO
 {
     /**
-     * Retourne toutes les cartes sous forme de tableaux bruts.
+     * Returns all the cards as raw arrays.
      * @return array<int, array<string, mixed>>
      */
     public function getAll(): array
@@ -19,22 +19,22 @@ class CardDAO extends BasePDODAO
     }
 
     /**
-     * Retourne les données d'une carte à partir de son id.
-     * @throws CardNotFoundException si aucune carte n'a cet id
+     * Returns the data of a card from its id.
+     * @throws CardNotFoundException if no card has this id
      * @return array<string, mixed>
      */
     public function getByID(string $id): array
     {
         $row = $this->execRequest('SELECT * FROM card WHERE id = ?', [$id])->fetch();
         if ($row === false) {
-            throw new CardNotFoundException("Carte introuvable : $id");
+            throw new CardNotFoundException("Card not found: $id");
         }
         return $row;
     }
 
     /**
-     * Insère une carte dans la base.
-     * Retourne le nombre de lignes ajoutées (1 si tout s'est bien passé).
+     * Inserts a card in the database.
+     * Returns the number of rows added (1 if everything went well).
      */
     public function createCard(Card $card): int
     {
@@ -60,8 +60,8 @@ class CardDAO extends BasePDODAO
     }
     
     /**
-     * Supprime une carte à partir de son id.
-     * Retourne le nombre de lignes supprimées (0 si l'id n'existe pas).
+     * Deletes a card from its id.
+     * Returns the number of rows deleted (0 if the id does not exist).
      */
     public function deleteCard(string $id): int
     {
@@ -69,7 +69,7 @@ class CardDAO extends BasePDODAO
     }
 
     /**
-     * Met à jour tous les champs d'une carte (sauf son id).
+     * Updates all the fields of a card (except its id).
      */
     public function editCard(Card $card): void
     {
