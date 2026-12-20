@@ -1,9 +1,9 @@
 // =========================================================
-// Scène 3D : le classeur sort de sa boîte et se pose sur une
-// table de taverne. Un clic l'ouvre, puis on passe au classeur
-// en pages (binder.js).
-// Les modèles viennent du dossier public/models/ (fichiers .glb).
-// Si un fichier manque, on le reconstruit avec models.js.
+// 3D scene: the binder comes out of its box and is put on a
+// tavern table. A click opens it, then we move on to the binder
+// with pages (binder.js).
+// The models come from the public/models/ folder (.glb files).
+// If a file is missing, it is rebuilt with models.js.
 // =========================================================
 import * as THREE from 'three';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
@@ -45,7 +45,7 @@ function glowTexture() {
     return tex(c);
 }
 
-// Logo (fichier public/img/logo.png) : gaufré sur le cuir, doré à l'intérieur
+// Logo (file public/img/logo.png): embossed on the leather, gilded inside
 function logoTexture(img, gold) {
     const w = 512, h = Math.round(512 * img.height / img.width);
     const [c, g] = makeCanvas(w + 8, h + 8);
@@ -61,7 +61,7 @@ function logoTexture(img, gold) {
         tg.fillStyle = '#3a1f16';
     }
     tg.fillRect(0, 0, w, h);
-    if (!gold) {                               // relief : léger liseré clair en bas
+    if (!gold) {                               // relief: light clear fillet at the bottom
         const [l, lg] = makeCanvas(w, h);
         lg.drawImage(img, 0, 0, w, h);
         lg.globalCompositeOperation = 'source-in';
@@ -72,7 +72,7 @@ function logoTexture(img, gold) {
     return tex(c);
 }
 
-// ---------- Moteur ----------
+// ---------- Engine ----------
 let renderer;
 try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -90,7 +90,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0705);
 scene.fog = new THREE.Fog(0x120a06, 11, 24);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // reflets sur l'or et l'étain
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // reflections on the gold and the pewter
 scene.environmentIntensity = 0.28;
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
@@ -103,11 +103,11 @@ key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -8, right: 8, top: 7, bottom: -7, near: 1, far: 22 });
 key.shadow.bias = -0.0006;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x7f9bd6, 0.55);       // lumière froide d'une fenêtre, derrière
+const rim = new THREE.DirectionalLight(0x7f9bd6, 0.55);       // cold light of a window, behind
 rim.position.set(5, 5, -7);
 scene.add(rim);
 
-// ---------- Chargement des modèles (.glb, sinon reconstruction) ----------
+// ---------- Loading the models (.glb, otherwise rebuilt) ----------
 const loader = new GLTFLoader();
 const M = makeMaterials();
 async function load(name) {
@@ -126,7 +126,7 @@ const names = ['table', 'binder', 'slipcase', 'candle', 'mug', 'die', 'dieRed', 
 const parts = {};
 await Promise.all(names.map(async (n) => { parts[n] = await load(n); }));
 
-// Table + mur de taverne
+// Table + tavern wall
 parts.table.traverse((o) => { if (o.isMesh) { o.material.color.multiplyScalar(0.62); } });
 scene.add(parts.table);
 {
@@ -135,19 +135,19 @@ scene.add(parts.table);
     wall.position.set(0, 5, -9.6);
     wall.receiveShadow = true;
     scene.add(wall);
-    for (let i = -12; i <= 12; i++) {                              // planches verticales
+    for (let i = -12; i <= 12; i++) {                              // vertical planks
         const plank = new THREE.Mesh(new THREE.BoxGeometry(0.06, 14, 0.05), new THREE.MeshStandardMaterial({ color: 0x1f120a, roughness: 1 }));
         plank.position.set(i * 2, 5, -9.55);
         scene.add(plank);
     }
 }
 
-// Bougie + lumière
+// Candle + light
 const candle = parts.candle;
 candle.position.set(-3.1, 0, -2.3);
 scene.add(candle);
 const flame = candle.getObjectByName('Flame');
-// Vrai rendu de feu : cœur blanc-jaune, bords orange transparents, pointe qui ondule
+// Real fire rendering: white-yellow core, transparent orange edges, tip that waves
 const flameMat = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -181,7 +181,7 @@ const candleLight = new THREE.PointLight(0xff9a3c, 48, 16, 1.5);
 candleLight.position.copy(lightPos);
 candle.add(candleLight);
 
-// Autres objets de la table
+// Other objects of the table
 const place = (obj, x, z, ry, s, y = 0) => { obj.position.set(x, y, z); obj.rotation.y = ry || 0; if (s) { obj.scale.setScalar(s); } scene.add(obj); return obj; };
 place(parts.mug, -4.2, -0.6, 0.6);
 place(parts.die, 1.55, 2.1, 0.5, 0, 0.17);
@@ -206,14 +206,14 @@ function coinsAt(x, z, count, stacked) {
 coinsAt(0.2, 2.7, 12, 7);
 coinsAt(3.0, 2.2, 8, 5);
 
-// Boîte
+// Box
 const caseG = parts.slipcase;
 const bh = T + 0.28;
 caseG.position.set(3.9, bh / 2, -1.2);
-caseG.rotation.y = -Math.PI / 2;                       // l'ouverture de la boîte regarde vers la table
+caseG.rotation.y = -Math.PI / 2;                       // the opening of the box faces the table
 scene.add(caseG);
 
-// Objets cliquables de la table (voir props.js)
+// Clickable objects of the table (see props.js)
 const props = createProps({ scene, camera, flame, candleLight, scroll: parts.scroll });
 [parts.die, parts.dieRed, die3].forEach((d) => props.add(d, 'dice'));
 coinGroups.forEach((g) => props.add(g, 'coins'));
@@ -221,7 +221,7 @@ props.setObstacles(() => (arcade.visible ? [[arcade.group.position.x, arcade.gro
 props.add(candle, 'candle'); props.add(parts.mug, 'mug'); props.add(parts.bottle, 'bottle');
 props.add(parts.barrel, 'barrel'); props.add(parts.inkwell, 'inkwell');
 
-// Carte qui brûle (suppression), console cachée (code Konami gravé dans la table), chats du tonneau
+// Burning card (deletion), hidden console (Konami code engraved in the table), cats of the barrel
 const arcade = createArcade({ scene, camera, loader });
 const engraved = engraving();
 engraved.position.set(2.7, 0.006, 3.2);
@@ -232,31 +232,31 @@ createCats({ scene, camera, loader, barrel: parts.barrel })
     .then((c) => { cats = c; if (c) { props.setAction('barrel', () => c.barrelClick()); } })
     .catch(() => {});
 
-// Classeur
+// Binder
 const binder = parts.binder;
 const cover = binder.getObjectByName('Cover');
 const bodyW = W / 2 - SPINE_X;
 scene.add(binder);
-const reader = createReader(M, binder, cover);        // pages et cartes en 3D
+const reader = createReader(M, binder, cover);        // pages and cards in 3D
 
-// Recherche par nom : un champ gravé dans la couverture, au-dessus du logo (voir makeSearchSlot).
-// La frappe passe par un vrai <input> caché (views/home.twig) ; la couverture n'en montre que le texte.
+// Search by name: a field engraved in the cover, above the logo (see makeSearchSlot).
+// The typing goes through a real hidden <input> (views/home.twig); the cover only shows its text.
 const searchInput = document.getElementById('binder-search-input');
 let searchSlot = null;
 let sortBar = null;
 if (searchInput) {
     searchInput.addEventListener('input', () => {
         const found = reader.setFilter(searchInput.value);
-        if (searchSlot) { searchSlot.setResult(searchInput.value.trim() === '' ? '' : (found === 0 ? 'Aucune carte' : found + (found > 1 ? ' cartes' : ' carte'))); }
+        if (searchSlot) { searchSlot.setResult(searchInput.value.trim() === '' ? '' : (found === 0 ? 'No card' : found + (found > 1 ? ' cards' : ' card'))); }
     });
-    // Les touches tapées ici ne doivent pas tourner les pages ni compter pour le code Konami
+    // The keys typed here must not turn the pages nor count for the Konami code
     searchInput.addEventListener('keydown', (e) => {
         e.stopPropagation();
         if (e.key === 'Escape' || e.key === 'Enter') { searchInput.blur(); }
     });
 }
 
-// Champ de recherche gravé dans le cuir de la couverture (texture dessinée sur un canvas)
+// Search field engraved in the leather of the cover (texture drawn on a canvas)
 function makeSearchSlot(logoHeight, coverWidth) {
     const W2 = 1024, H2 = 150;
     const [cv, g] = makeCanvas(W2, H2);
@@ -266,7 +266,7 @@ function makeSearchSlot(logoHeight, coverWidth) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
         new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.75 }));
     const group = new THREE.Group();
-    mesh.position.y = logoHeight / 2 + height * 0.5 + 0.28;           // au-dessus du logo
+    mesh.position.y = logoHeight / 2 + height * 0.5 + 0.28;           // above the logo
     group.add(mesh);
     let result = '', lastKey = '';
 
@@ -274,21 +274,21 @@ function makeSearchSlot(logoHeight, coverWidth) {
         g.clearRect(0, 0, W2, H2);
         const r = 28, x = 8, y = 8, w = W2 - 16, h = H2 - 16;
         const path = () => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
-        path(); g.fillStyle = 'rgba(255,215,170,.35)'; g.save(); g.translate(0, 3); g.fill(); g.restore();        // lèvre claire en bas : le creux
+        path(); g.fillStyle = 'rgba(255,215,170,.35)'; g.save(); g.translate(0, 3); g.fill(); g.restore();        // light lip at the bottom: the hollow
         path(); const gr = g.createLinearGradient(0, y, 0, y + h);
         gr.addColorStop(0, '#1a0c06'); gr.addColorStop(0.5, '#2a150b'); gr.addColorStop(1, '#3a1d10');
         g.fillStyle = gr; g.fill();
-        g.save(); path(); g.clip();                                                                                     // ombre intérieure en haut
+        g.save(); path(); g.clip();                                                                                     // inner shadow at the top
         const sh = g.createLinearGradient(0, y, 0, y + 26); sh.addColorStop(0, 'rgba(0,0,0,.65)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = sh; g.fillRect(x, y, w, 26); g.restore();
         path(); g.lineWidth = 3; g.strokeStyle = focused ? 'rgba(240,200,110,.85)' : 'rgba(200,150,70,.45)'; g.stroke();
-        // loupe gravée
+        // engraved magnifying glass
         g.strokeStyle = '#d9a95a'; g.lineWidth = 7; g.lineCap = 'round';
         g.beginPath(); g.arc(78, H2 / 2 - 6, 17, 0, 7); g.stroke();
         g.beginPath(); g.moveTo(91, H2 / 2 + 7); g.lineTo(106, H2 / 2 + 22); g.stroke();
-        // texte gravé : ombre claire décalée vers le bas, puis le creux foncé
+        // engraved text: light shadow shifted downwards, then the dark hollow
         g.font = '56px Georgia, serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-        const shown = text === '' ? 'Chercher une carte…' : text;
+        const shown = text === '' ? 'Search a card…' : text;
         const tx = 134, ty = H2 / 2 + 2;
         let clipped = shown;
         while (clipped.length > 1 && g.measureText(clipped).width > W2 - tx - 250) { clipped = clipped.slice(1); }
@@ -306,7 +306,7 @@ function makeSearchSlot(logoHeight, coverWidth) {
     return {
         group,
         setResult(text) { result = text; lastKey = ''; },
-        // appelée à chaque image : on ne redessine que si quelque chose a changé
+        // called at each frame: it is only redrawn if something changed
         update(sec, text, focused) {
             const caret = Math.floor(sec * 2) % 2 === 0;
             const key = text + '|' + focused + '|' + (focused && caret) + '|' + result;
@@ -316,8 +316,8 @@ function makeSearchSlot(logoHeight, coverWidth) {
     };
 }
 
-// Choix de l'ordre des cartes : une rangée de boutons gravés sous le logo, celui qui est actif est doré
-const SORT_CHOICES = [['added', 'Ajout'], ['name', 'Nom'], ['rarity', 'Rareté'], ['extension', 'Extension'], ['cost', 'Coût'], ['color', 'Couleur']];
+// Choice of the order of the cards: a row of engraved buttons under the logo, the active one is gold
+const SORT_CHOICES = [['added', 'Added'], ['name', 'Name'], ['rarity', 'Rarity'], ['extension', 'Extension'], ['cost', 'Cost'], ['color', 'Color']];
 function makeSortBar(logoHeight, coverWidth) {
     const W2 = 1024, H2 = 150;
     const [cv, g] = makeCanvas(W2, H2);
@@ -327,15 +327,15 @@ function makeSortBar(logoHeight, coverWidth) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
         new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.75 }));
     const group = new THREE.Group();
-    mesh.position.y = -(logoHeight / 2 + height * 0.5 + 0.28);        // sous le logo
+    mesh.position.y = -(logoHeight / 2 + height * 0.5 + 0.28);        // under the logo
     group.add(mesh);
     let active = 'added', hover = -1;
-    const rects = [];                                                  // position de chaque bouton dans la texture (en pixels)
+    const rects = [];                                                  // position of each button in the texture (in pixels)
 
     function draw() {
         g.clearRect(0, 0, W2, H2);
         g.font = '42px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        // largeur de chaque bouton : son texte plus de la marge, le tout réparti sur la largeur disponible
+        // width of each button: its text plus a margin, all spread over the available width
         const gap = 14, pad = 30, widths = SORT_CHOICES.map(([, label]) => g.measureText(label).width + pad * 2);
         const scale = (W2 - 16 - gap * (SORT_CHOICES.length - 1)) / widths.reduce((a, b) => a + b, 0);
         let x = 8;
@@ -355,7 +355,7 @@ function makeSortBar(logoHeight, coverWidth) {
         texture.needsUpdate = true;
     }
     draw();
-    // numéro du bouton sous le pointeur (ou -1)
+    // number of the button under the pointer (or -1)
     function indexAt(raycaster) {
         const hit = raycaster.intersectObject(mesh, false)[0];
         if (!hit || !hit.uv) { return -1; }
@@ -398,13 +398,13 @@ logoImg.onload = () => {
     }
     const onCase = new THREE.Mesh(new THREE.PlaneGeometry(lw * 0.9, lh * 0.9),
         new THREE.MeshStandardMaterial({ map: logoTexture(logoImg, false), transparent: true, roughness: 0.6 }));
-    onCase.rotation.set(-Math.PI / 2, 0, Math.PI / 2);          // le logo reste droit (couronne vers le fond de la table)
+    onCase.rotation.set(-Math.PI / 2, 0, Math.PI / 2);          // the logo stays upright (crown towards the back of the table)
     onCase.position.set(0, bh / 2 + 0.07 + 0.02 + 0.003, 0.05);
     caseG.add(onCase);
 };
 logoImg.src = 'public/img/logo.png';
 
-// Poussières dans la lumière
+// Dust in the light
 const DUST = 160;
 const dustPos = new Float32Array(DUST * 3), dustSeed = [];
 for (let i = 0; i < DUST; i++) {
@@ -416,7 +416,7 @@ dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
 const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTexture(), size: 0.12, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
 scene.add(dust);
 
-// ---------- Mise en page, caméra ----------
+// ---------- Layout, camera ----------
 function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
@@ -428,15 +428,15 @@ window.addEventListener('resize', resize);
 resize();
 
 const slotCase = new THREE.Vector3(3.9, bh / 2, -1.2);
-const slotOut = new THREE.Vector3(3.9 - 3.5, bh / 2, -1.2);        // il sort par le côté de la boîte, la reliure en premier
-const slotTable = new THREE.Vector3(-0.2, T / 2, 0.05);              // posé un peu plus loin, vers la bouteille
-const readPos = new THREE.Vector3(-SPINE_X, T / 2, -0.3);          // l'ouvrage ouvert est centré sur l'écran
+const slotOut = new THREE.Vector3(3.9 - 3.5, bh / 2, -1.2);        // it comes out by the side of the box, spine first
+const slotTable = new THREE.Vector3(-0.2, T / 2, 0.05);              // put a little further, towards the bottle
+const readPos = new THREE.Vector3(-SPINE_X, T / 2, -0.3);          // the open book is centered on the screen
 const camStart = new THREE.Vector3(0.6, 3.4, 11.5), camPlay = new THREE.Vector3(0, 5.9, 7.2);
 const camLook = new THREE.Vector3(0, 0.3, 0);
-const camRead = new THREE.Vector3(0, 5.6, 1.48);          // l'ouvrage ouvert est centré sur l'écran et remplit mieux la fenêtre
+const camRead = new THREE.Vector3(0, 5.6, 1.48);          // the open book is centered on the screen and fills the window better
 const lookRead = new THREE.Vector3(0, 0, -0.37);
 
-// ---------- Déroulement ----------
+// ---------- Sequence ----------
 const INTRO = 5.2;
 const closeBtn = document.getElementById('scene-close');
 const FREEZE = new URLSearchParams(location.search).has('t') ? Number(new URLSearchParams(location.search).get('t')) : null;
@@ -445,15 +445,15 @@ let state = 'intro';           // intro -> idle <-> opening/reading/closing
 let openAmt = 0, lastSec = 0;
 let mx = 0, my = 0;
 const look = new THREE.Vector3();
-// Pendant une partie sur la console, la caméra s'approche de l'écran (arcade:start) puis revient (arcade:stop)
+// While playing on the console, the camera moves close to the screen (arcade:start) then comes back (arcade:stop)
 let arcadeWanted = false, arcadeZoom = 0;
 document.addEventListener('arcade:start', () => { arcadeWanted = true; });
 document.addEventListener('arcade:stop', () => { arcadeWanted = false; });
 
-// Place le classeur selon l'avancement de l'introduction (t) puis selon son ouverture (o)
+// Places the binder according to the progress of the introduction (t) then to its opening (o)
 function layout(t) {
-    const out = seg(t, 1.0, 3.0);          // le classeur glisse hors de la boîte, sans se soulever
-    const lift = seg(t, 3.0, 4.6);         // puis il glisse sur la table jusqu'à sa place (il se tourne un peu)
+    const out = seg(t, 1.0, 3.0);          // the binder slides out of the box, without lifting
+    const lift = seg(t, 3.0, 4.6);         // then it slides on the table to its place (it turns a little)
     binder.position.copy(slotCase).lerp(slotOut, ease(out));
     binder.position.lerp(slotTable, ease(lift));
     binder.rotation.y = lerp(0, 0.5, ease(lift));
@@ -462,7 +462,7 @@ function layout(t) {
     look.copy(camLook);
 }
 
-// Le dos arrondi (et ses bandes dorées) : quand le classeur s'ouvre, il s'aplatit sous les pages
+// The rounded spine (and its golden bands): when the binder opens, it flattens under the pages
 const spineParts = ['Spine', 'SpinePlate', 'SpineBand0', 'SpineBand1', 'SpineBand2', 'SpineBand3', 'SpineBand4', 'SpineBand5']
     .map((n) => binder.getObjectByName(n)).filter(Boolean)
     .map((o) => ({ o, sy: o.scale.y }));
@@ -471,7 +471,7 @@ function flattenSpine(f) {
     spineParts.forEach((p) => {
         p.o.scale.y = lerp(p.sy, 0.02, f);
         p.o.position.y = lerp(0, -T / 2 + 0.03, f);
-        p.o.visible = p.o.name === 'Spine' || f < 0.25;      // les dorures passent sous le dos et disparaissent
+        p.o.visible = p.o.name === 'Spine' || f < 0.25;      // the gildings go under the spine and disappear
     });
 }
 
@@ -490,7 +490,7 @@ function applyOpen(o) {
 function frame(now) {
     const sec = now / 1000;
     const dt = Math.min(0.3, sec - lastSec); lastSec = sec;
-    const t = FREEZE !== null ? FREEZE : sec - startTime;      // ?t=2 dans l'adresse : fige l'introduction à 2 secondes (pour les tests)
+    const t = FREEZE !== null ? FREEZE : sec - startTime;      // ?t=2 in the address: freezes the introduction at 2 seconds (for the tests)
     const f = Math.sin(sec * 11) * 0.5 + Math.sin(sec * 23.7) * 0.3 + Math.sin(sec * 7.3) * 0.2;
     flameMat.uniforms.uTime.value = sec;
     if (flame) { flame.scale.set(1.25 + f * 0.1, 1.15 + f * 0.2, 1.25 + f * 0.1); }
@@ -511,7 +511,7 @@ function frame(now) {
         openAmt = Math.min(1, openAmt + dt / 2.2);
         if (openAmt >= 1) { state = 'reading'; closeBtn.classList.add('show'); }
     }
-    if (state === 'rewinding' && !reader.busy) { state = 'closing'; }   // les pages sont revenues au début : la couverture peut se fermer
+    if (state === 'rewinding' && !reader.busy) { state = 'closing'; }   // the pages are back at the start: the cover can close
     if (state === 'closing') {
         openAmt = Math.max(0, openAmt - dt / 2.0);
         if (openAmt <= 0) { state = 'idle'; }
@@ -524,7 +524,7 @@ function frame(now) {
         camera.position.lerp(arcade.camPos(camera.aspect), e);
         look.lerp(arcade.camLook(), e);
     }
-    const still = 1 - ease(arcadeZoom);                                    // la souris ne fait plus bouger la caméra pendant une partie
+    const still = 1 - ease(arcadeZoom);                                    // the mouse no longer moves the camera during a game
     camera.position.x += mx * 0.3 * (state === 'reading' ? 0.5 : 1) * still;
     camera.position.y += my * -0.18 * still;
     props.update(dt);
@@ -544,15 +544,15 @@ function aim(event) {
     pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
     ray.setFromCamera(pointer, camera);
 }
-// Three.js compte aussi les objets cachés (visible = false) dans un clic : on ne garde que ceux qui sont vraiment affichés
+// Three.js also counts hidden objects (visible = false) in a click: only those that are really displayed are kept
 function isShown(o) { for (let p = o; p; p = p.parent) { if (!p.visible) { return false; } } return true; }
-// Le champ gravé n'est cliquable que sur la première page (sinon les pages le recouvrent)
+// The engraved field can only be clicked on the first page (otherwise the pages cover it)
 function overSearch(event) {
     if (!searchSlot || reader.turned !== 0 || reader.busy) { return false; }
     aim(event);
     return searchSlot.hit(ray);
 }
-// Numéro du bouton de tri sous la souris (-1 si aucun) ; même règle que pour le champ de recherche
+// Number of the sort button under the mouse (-1 if none); same rule as for the search field
 function overSort(event) {
     if (!sortBar || reader.turned !== 0 || reader.busy) { return -1; }
     aim(event);
@@ -586,7 +586,7 @@ canvas.addEventListener('pointermove', (e) => {
 
 canvas.addEventListener('click', (e) => {
     if (state === 'intro') { startTime -= INTRO; return; }
-    if (arcade.playing) { aim(e); arcade.gameClick(ray); return; }          // pendant une partie, seul le bouton Quitter de l'écran répond
+    if (arcade.playing) { aim(e); arcade.gameClick(ray); return; }          // during a game, only the Quit button of the screen answers
     if (state === 'idle' && cats && cats.click(e)) { return; }
     if (state === 'idle') { aim(e); if (arcade.click(e, ray)) { return; } }
     if (state === 'idle' && overBinder(e)) { openBinder(); return; }
@@ -600,7 +600,7 @@ canvas.addEventListener('click', (e) => {
         const o = overPage(e);
         if (!o) { return; }
         if (o.userData.kind === 'corner') { reader.turn(o.userData.dir); return; }
-        // une carte : elle glisse hors de sa pochette vers le haut, puis vient devant le joueur
+        // a card: it slides out of its pocket upwards, then comes in front of the player
         const card = o;
         busyCard = true; reader.setHover(null); reader.slide(card, 1);
         window.setTimeout(function () {
@@ -609,13 +609,13 @@ canvas.addEventListener('click', (e) => {
             busyCard = false;
             window.Binder.openCard(card.userData.pocket, rect, function () {
                 card.visible = true;
-                reader.slide(card, 0);                                    // elle rentre dans sa pochette
+                reader.slide(card, 0);                                    // it goes back into its pocket
             });
         }, 520);
     }
 });
 
-// Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A (gravé dans le bois de la table)
+// Konami code: ↑ ↑ ↓ ↓ ← → ← → B A (engraved in the wood of the table)
 let konamiPos = 0;
 window.addEventListener('keydown', (e) => {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -644,7 +644,7 @@ function openBinder() {
 
 function closeBinder() {
     if (state !== 'reading' || reader.busy || zoomOpen()) { return; }
-    // Si on est sur une autre page que la première, on tourne d'abord les pages jusqu'au début
+    // If we are on a page other than the first, we first turn the pages back to the start
     if (searchInput) { searchInput.blur(); }
     state = reader.turnTo(0) ? 'rewinding' : 'closing';
     closeBtn.classList.remove('show');

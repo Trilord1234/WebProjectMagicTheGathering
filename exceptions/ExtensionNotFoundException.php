@@ -5,7 +5,7 @@ namespace exceptions;
 use Exception;
 
 /**
- * Levée quand aucune extension ne correspond à l'id demandé.
+ * Thrown when no extension matches the requested id.
  */
 class ExtensionNotFoundException extends Exception
 {

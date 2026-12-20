@@ -1,5 +1,5 @@
 /* =========================================================
-   Classeur de cartes : page, carte agrandie, scène 3D
+   Card binder: page, enlarged card, 3D scene
    ========================================================= */
 
 :root {
@@ -29,7 +29,7 @@ main#contenu {
     padding: 28px 16px 40px;
 }
 
-/* Liste simple des cartes (affichée seulement si la 3D est indisponible) */
+/* Simple list of the cards (shown only if 3D is not available) */
 .card-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -60,7 +60,7 @@ main#contenu {
 html.has-scene .card-list { display: none; }
 
 /* =========================================================
-   Carte agrandie
+   Enlarged card
    ========================================================= */
 
 .zoom {
@@ -215,7 +215,7 @@ html.has-scene .card-list { display: none; }
     color: #fff;
 }
 
-/* ---------- Petits écrans ---------- */
+/* ---------- Small screens ---------- */
 @media (max-width: 800px) {
     .zoom-content {
         flex-direction: column;
@@ -234,7 +234,7 @@ html.has-scene .card-list { display: none; }
 
 
 /* =========================================================
-   Scène 3D (table de taverne) : s'affiche avant le classeur
+   3D scene (tavern table): shown before the binder
    ========================================================= */
 #scene {
     position: fixed;
@@ -248,7 +248,7 @@ html.has-scene .card-list { display: none; }
 
 html:not(.has-scene) #scene { display: none; }
 
-/* Avec la scène 3D, le classeur en pages vit dans la 3D : on cache la version HTML */
+/* With the 3D scene, the binder with its pages lives in 3D: the HTML version is hidden */
 
 #scene-close {
     position: fixed;
@@ -318,7 +318,7 @@ nav a:hover {
     color: #f1d98a;
 }
 
-/* Titres des pages simples */
+/* Titles of the simple pages */
 main#contenu {
     padding-top: 84px;
 }
@@ -333,7 +333,7 @@ main#contenu h1 {
     color: #efe5cf;
 }
 
-/* Message de confirmation : s'affiche en haut puis disparaît tout seul */
+/* Confirmation message: shown at the top, then disappears on its own */
 .flash {
     position: fixed;
     top: 70px;
@@ -354,7 +354,7 @@ main#contenu h1 {
     100% { opacity: 0; visibility: hidden; }
 }
 
-/* Formulaire d'ajout / modification de carte */
+/* Form to add / edit a card */
 .card-form {
     display: flex;
     flex-direction: column;
@@ -413,7 +413,7 @@ main#contenu h1 {
     color: #f1d98a;
 }
 
-/* Message d'erreur au-dessus d'un formulaire */
+/* Error message above a form */
 .form-error {
     max-width: 520px;
     margin: 16px auto 0;
@@ -425,7 +425,7 @@ main#contenu h1 {
     text-align: center;
 }
 
-/* Couleurs et titre des messages */
+/* Colors and title of the messages */
 .flash strong {
     display: block;
     margin-bottom: 2px;
@@ -447,7 +447,7 @@ main#contenu h1 {
     color: #d5e6f7;
 }
 
-/* Page des logs */
+/* Logs page */
 .log-months {
     display: flex;
     flex-wrap: wrap;
@@ -517,7 +517,7 @@ main#contenu h1 {
     background: #120b07;
 }
 
-/* écran noir entre deux boucles */
+/* black screen between two loops */
 #construction-fade {
     position: absolute;
     inset: 1px;
@@ -564,7 +564,7 @@ main#contenu h1 {
     font-size: 1rem;
 }
 
-/* Champ de recherche : il reçoit la frappe mais reste invisible, le texte est gravé sur la couverture en 3D */
+/* Search field: it receives the typing but stays invisible, the text is engraved on the cover in 3D */
 .binder-search-input {
     position: fixed;
     left: -9999px;

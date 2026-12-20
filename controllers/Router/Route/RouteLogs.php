@@ -6,7 +6,7 @@ use controllers\MainController;
 use controllers\Router\Route;
 
 /**
- * Route "logs" : affiche les logs du mois choisi dans l'adresse (le plus récent par défaut).
+ * Route "logs" : shows the logs of the month chosen in the address (the most recent one by default).
  */
 class RouteLogs extends Route
 {
@@ -23,7 +23,7 @@ class RouteLogs extends Route
         $month = intval($params['month'] ?? 0);
         $year = intval($params['year'] ?? 0);
 
-        // Mois ou année invalides : on laisse le contrôleur choisir le log le plus récent
+        // Invalid month or year: the controller chooses the most recent log
         if ($month < 1 || $month > 12 || $year < 2000) {
             $this->controller->displayLogs();
             return;

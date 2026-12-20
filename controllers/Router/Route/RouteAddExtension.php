@@ -7,7 +7,7 @@ use controllers\CardController;
 use controllers\Router\Route;
 
 /**
- * Route "add-card-extension" : affiche le formulaire d'ajout (GET) et enregistre l'extension (POST).
+ * Route "add-card-extension" : shows the add form (GET) and saves the extension (POST).
  */
 class RouteAddExtension extends Route
 {
@@ -21,7 +21,7 @@ class RouteAddExtension extends Route
 
     public function get(array $params = []): void
     {
-        // Le site de l'import peut proposer le formulaire déjà rempli (?name=...&code=...)
+        // The import can offer the form already filled in (?name=...&code=...)
         $name = isset($params['name']) && is_string($params['name']) ? $params['name'] : '';
         $code = isset($params['code']) && is_string($params['code']) ? $params['code'] : '';
         $this->controller->displayAddExtension(null, $name, $code);
@@ -32,11 +32,11 @@ class RouteAddExtension extends Route
         try {
             $data = [
                 'name' => $this->getParam($params, 'name', false),
-                // Les codes Keyrune s'écrivent en minuscules (ex. "khm")
+                // Keyrune codes are written in lowercase (e.g. "khm")
                 'code' => strtolower($this->getParam($params, 'code', false)),
             ];
         } catch (Exception $e) {
-            $this->controller->displayAddExtension('Le formulaire est incomplet.');
+            $this->controller->displayAddExtension('The form is incomplete.');
             return;
         }
 

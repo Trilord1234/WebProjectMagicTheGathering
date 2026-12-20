@@ -1,33 +1,33 @@
 // =========================================================
-// Statistiques de la collection, dessinées sur la dernière page du classeur
-// (le cuir de la couverture arrière, à droite de la dernière page).
-// Les chiffres viennent des cartes de la page (data-rarity, data-cost, data-types, data-extension).
+// Statistics of the collection, drawn on the last page of the binder
+// (the leather of the back cover, on the right of the last page).
+// The numbers come from the cards of the page (data-rarity, data-cost, data-types, data-extension).
 // =========================================================
 
-// Textes affichés (regroupés ici pour les traduire facilement)
+// Displayed texts (grouped here to translate them easily)
 const TEXT = {
-    title: 'Ma collection',
-    cards: ['carte', 'cartes'],
+    title: 'My collection',
+    cards: ['card', 'cards'],
     extensions: ['extension', 'extensions'],
-    rarity: 'Raretés',
-    colors: 'Couleurs',
+    rarity: 'Rarities',
+    colors: 'Colors',
     types: 'Types',
-    empty: 'Aucune carte pour le moment',
-    other: 'Autre'
+    empty: 'No card yet',
+    other: 'Other'
 };
 
-const RARITIES = [['Common', 'Commune'], ['Uncommon', 'Peu commune'], ['Rare', 'Rare'], ['Mythic', 'Mythique'], ['Special', 'Spéciale'], ['Bonus', 'Bonus']];
+const RARITIES = [['Common', 'Common'], ['Uncommon', 'Uncommon'], ['Rare', 'Rare'], ['Mythic', 'Mythic'], ['Special', 'Special'], ['Bonus', 'Bonus']];
 const COLORS = [['W', '#f3ecc3', 'Blanc'], ['U', '#9cc4e8', 'Bleu'], ['B', '#8c7b83', 'Noir'], ['R', '#e88c6a', 'Rouge'], ['G', '#8fc297', 'Vert'], ['C', '#c9c1b8', 'Incolore']];
 const MAIN_TYPES = ['Planeswalker', 'Creature', 'Land', 'Artifact', 'Enchantment', 'Instant', 'Sorcery', 'Battle'];
 
-// Compte les cartes par rareté, couleur et type (fonction simple, sans dessin)
+// Counts the cards by rarity, color and type (simple function, no drawing)
 export function collectStats(items) {
     const stats = { total: items.length, extensions: new Set(), rarity: {}, colors: {}, types: {} };
     items.forEach((el) => {
         const d = el.dataset;
         stats.extensions.add(d.extension || '');
         stats.rarity[d.rarity] = (stats.rarity[d.rarity] || 0) + 1;
-        // couleurs : les symboles {W}, {U/B}, {2/R}... du coût (une carte sans couleur est "incolore")
+        // colors: the symbols {W}, {U/B}, {2/R}... of the cost (a card without color is "colorless")
         const found = new Set();
         (d.cost || '').replace(/\{([^}]*)\}/g, (all, symbol) => {
             symbol.toUpperCase().split('/').forEach((part) => { if ('WUBRG'.includes(part) && part !== '') { found.add(part); } });
@@ -35,7 +35,7 @@ export function collectStats(items) {
         });
         if (found.size === 0) { found.add('C'); }
         found.forEach((c) => { stats.colors[c] = (stats.colors[c] || 0) + 1; });
-        // type principal : le premier de la liste qui apparaît avant le tiret ("Artifact Creature - Golem" -> Creature)
+        // main type: the first of the list that appears before the dash ("Artifact Creature - Golem" -> Creature)
         const before = (d.types || '').split(/\s[-—]\s/)[0];
         const main = MAIN_TYPES.find((t) => before.indexOf(t) !== -1) || TEXT.other;
         stats.types[main] = (stats.types[main] || 0) + 1;
@@ -43,17 +43,17 @@ export function collectStats(items) {
     return stats;
 }
 
-// Dessine la page : texte gravé (ombre claire en bas, creux foncé), barres creusées dans le cuir
+// Draws the page: engraved text (light shadow at the bottom, dark hollow), bars carved in the leather
 export function statsCanvas(items, width, height) {
     const cv = document.createElement('canvas');
     cv.width = width; cv.height = height;
     const g = cv.getContext('2d');
     const s = collectStats(items);
-    const u = width / 800;                                   // unité de dessin : la mise en page est pensée pour 800 de large
+    const u = width / 800;                                   // drawing unit: the layout is designed for a width of 800
     const margin = 78 * u;
     let y = 90 * u;
 
-    // plaque sombre : le texte ressort mieux du cuir
+    // dark plate: the text stands out better from the leather
     const plate = 34 * u;
     g.beginPath(); g.roundRect ? g.roundRect(plate, plate, width - plate * 2, height - plate * 2, 26 * u) : g.rect(plate, plate, width - plate * 2, height - plate * 2);
     const bg = g.createLinearGradient(0, 0, 0, height);
@@ -66,7 +66,7 @@ export function statsCanvas(items, width, height) {
         g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText(text, x + 2 * u, yy + 3 * u);
         g.fillStyle = color; g.fillText(text, x, yy);
     }
-    function groove(x, yy, w, h) {                           // un creux dans le cuir
+    function groove(x, yy, w, h) {                           // a hollow in the leather
         g.beginPath(); g.roundRect ? g.roundRect(x, yy, w, h, h / 2) : g.rect(x, yy, w, h);
         g.fillStyle = 'rgba(255,215,170,.3)'; g.save(); g.translate(0, 2 * u); g.fill(); g.restore();
         g.fillStyle = '#0f0603'; g.fill();
@@ -85,7 +85,7 @@ export function statsCanvas(items, width, height) {
 
     if (n === 0) { engraved(TEXT.empty, width / 2, y, 28, '#b98f4e', 'center'); return cv; }
 
-    // barres : libellé à gauche, barre creusée, nombre à droite
+    // bars: label on the left, carved bar, number on the right
     function bars(rows) {
         const max = Math.max(1, ...rows.map((r) => r[1]));
         const labelW = 220 * u, barX = margin + labelW, barW = width - barX - margin - 56 * u;

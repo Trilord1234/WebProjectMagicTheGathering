@@ -8,7 +8,7 @@ use models\Extension;
 use models\ExtensionDAO;
 
 /**
- * Transforme les données brutes du DAO en objets Extension.
+ * Turns the raw data of the DAO into Extension objects.
  */
 class ExtensionService
 {
@@ -22,7 +22,7 @@ class ExtensionService
     }
 
     /**
-     * Retourne toutes les extensions sous forme d'objets Extension.
+     * Returns all the extensions as Extension objects.
      * @return Extension[]
      */
     public function getAll(): array
@@ -35,8 +35,8 @@ class ExtensionService
     }
 
     /**
-     * Retourne une extension à partir de son id.
-     * @throws ExtensionNotFoundException si l'id n'existe pas
+     * Returns an extension from its id.
+     * @throws ExtensionNotFoundException if the id does not exist
      */
     public function getByID(int $id): Extension
     {
@@ -44,8 +44,8 @@ class ExtensionService
     }
 
     /**
-     * Ajoute une extension en base.
-     * Retourne true si l'extension a bien été ajoutée.
+     * Adds an extension to the database.
+     * Returns true if the extension was added.
      * @param array<string, mixed> $data
      */
     public function addExtension(array $data): bool
@@ -64,7 +64,7 @@ class ExtensionService
     }
 
     /**
-     * Crée un objet Extension à partir d'une ligne de la base ou d'un formulaire.
+     * Creates an Extension object from a row of the database or from a form.
      * @param array<string, mixed> $data
      */
     private function createExtension(array $data): Extension

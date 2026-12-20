@@ -3,7 +3,7 @@
 namespace models;
 
 /**
- * Représente l'extension (le set) à laquelle appartient une carte.
+ * Represents the extension (the set) a card belongs to.
  */
 class Extension
 {
@@ -12,7 +12,7 @@ class Extension
     private string $code;
 
     /**
-     * Remplit l'extension à partir d'un tableau (une ligne de la base par exemple).
+     * Fills the extension from an array (a row of the database for example).
      */
     public function hydrate(array $data): void
     {

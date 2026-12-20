@@ -6,7 +6,7 @@ use controllers\MainController;
 use controllers\Router\Route;
 
 /**
- * Route de l'accueil : affiche le classeur et ses cartes.
+ * Home route: shows the binder and its cards.
  */
 class RouteIndex extends Route
 {

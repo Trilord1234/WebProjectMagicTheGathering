@@ -10,8 +10,8 @@ use models\Card;
 use models\CardDAO;
 
 /**
- * Coordonne les DAO pour créer des objets Card complets (avec leur extension).
- * Écrit aussi un log pour chaque création, modification et suppression.
+ * Coordinates the DAOs to create complete Card objects (with their extension).
+ * Also writes a log for each creation, modification and deletion.
  */
 class CardService
 {
@@ -27,7 +27,7 @@ class CardService
     }
 
     /**
-     * Retourne toutes les cartes sous forme d'objets Card.
+     * Returns all the cards as Card objects.
      * @return Card[]
      */
     public function getAll(): array
@@ -40,8 +40,8 @@ class CardService
     }
 
     /**
-     * Retourne une carte à partir de son id.
-     * @throws CardNotFoundException si l'id n'existe pas
+     * Returns a card from its id.
+     * @throws CardNotFoundException if the id does not exist
      */
     public function getByID(string $id): Card
     {
@@ -49,8 +49,8 @@ class CardService
     }
 
     /**
-     * Ajoute une carte en base avec un nouvel id.
-     * Retourne true si la carte a bien été ajoutée (false si l'extension n'existe pas ou si la base refuse).
+     * Adds a card to the database with a new id.
+     * Returns true if the card was added (false if the extension does not exist or if the database refuses).
      * @param array<string, mixed> $data
      */
     public function addCard(array $data): bool
@@ -71,8 +71,8 @@ class CardService
     }
 
     /**
-     * Supprime une carte.
-     * Retourne true si une carte a bien été supprimée.
+     * Deletes a card.
+     * Returns true if a card was deleted.
      */
     public function deleteCard(string $id): bool
     {
@@ -89,9 +89,9 @@ class CardService
     }
 
     /**
-     * Modifie une carte existante avec les nouvelles données.
-     * @throws CardNotFoundException si l'id n'existe pas
-     * @throws ExtensionNotFoundException si l'extension n'existe pas
+     * Edits an existing card with the new data.
+     * @throws CardNotFoundException if the id does not exist
+     * @throws ExtensionNotFoundException if the extension does not exist
      * @param array<string, mixed> $data
      */
     public function editCard(array $data): void
@@ -99,7 +99,7 @@ class CardService
         $id = $data['id'] ?? '?';
         try {
             $card = $this->createCard($data);
-            // Lève CardNotFoundException si la carte n'existe pas
+            // Throws CardNotFoundException if the card does not exist
             $this->cardDAO->getByID($card->getId());
             $this->cardDAO->editCard($card);
         } catch (CardNotFoundException | ExtensionNotFoundException | PDOException $e) {
@@ -111,9 +111,9 @@ class CardService
     }
 
     /**
-     * Crée un objet Card à partir d'une ligne de la base ou d'un formulaire.
-     * La base et les formulaires donnent l'id de l'extension : on le remplace par l'objet Extension.
-     * @throws ExtensionNotFoundException si l'extension n'existe pas
+     * Creates a Card object from a row of the database or from a form.
+     * The database and the forms give the id of the extension: it is replaced by the Extension object.
+     * @throws ExtensionNotFoundException if the extension does not exist
      * @param array<string, mixed> $data
      */
     private function createCard(array $data): Card

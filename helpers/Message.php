@@ -3,7 +3,7 @@
 namespace helpers;
 
 /**
- * Un message à afficher à l'utilisateur, avec un titre et une couleur.
+ * A message to show to the user, with a title and a color.
  */
 class Message
 {

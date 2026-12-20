@@ -12,7 +12,7 @@ final class LogServiceTest extends TestCase
     private LogService $logService;
 
     /**
-     * Exécuté avant chaque test : on utilise un dossier temporaire pour ne pas toucher aux vrais logs.
+     * Run before each test: a temporary folder is used so the real logs are not touched.
      */
     protected function setUp(): void
     {
@@ -21,7 +21,7 @@ final class LogServiceTest extends TestCase
     }
 
     /**
-     * Exécuté après chaque test : on supprime le dossier temporaire.
+     * Run after each test: the temporary folder is deleted.
      */
     protected function tearDown(): void
     {
@@ -65,7 +65,7 @@ final class LogServiceTest extends TestCase
         touch($this->logDir . '/MTG_11_2026.log');
         touch($this->logDir . '/MTG_01_2027.log');
         touch($this->logDir . '/MTG_12_2026.log');
-        touch($this->logDir . '/autre-fichier.log');
+        touch($this->logDir . '/other-file.log');
 
         $expected = [
             ['month' => 1, 'year' => 2027],

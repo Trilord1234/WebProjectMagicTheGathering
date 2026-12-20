@@ -15,7 +15,7 @@ final class ExtensionTest extends TestCase
     private ExtensionService $extensionService;
 
     /**
-     * Exécuté avant chaque test : on passe en mode test (base mtg_collection_test).
+     * Run before each test: switch to test mode (mtg_collection_test database).
      */
     protected function setUp(): void
     {
@@ -24,7 +24,7 @@ final class ExtensionTest extends TestCase
     }
 
     /**
-     * Exécuté après chaque test : on remet le mode normal.
+     * Run after each test: go back to the normal mode.
      */
     protected function tearDown(): void
     {

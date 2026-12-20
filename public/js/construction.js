@@ -1,10 +1,10 @@
 // =========================================================
-// Page "Connexion" en construction : trois chats en casque de chantier.
-// - Dr Purrfect montre le plan de la future page de connexion
-// - Kevin cloue une planche sur le poteau de droite (étincelles à chaque coup)
-// - Monsieur Moustache creuse un tas de terre à la pelle
-// Les girophares clignotent, et un clic sur un chat le fait sauter.
-// Modèles : public/models/kevin.glb, dr_purrfect.glb, monsieur_moustache.glb
+// "Login" page under construction: three cats in hard hats.
+// - Dr Purrfect shows the plan of the future login page
+// - Kevin nails a board on the right post (sparks at each hit)
+// - Monsieur Moustache digs a pile of earth with a shovel
+// The beacons flash, and a click on a cat makes it jump.
+// Models: public/models/kevin.glb, dr_purrfect.glb, monsieur_moustache.glb
 // =========================================================
 import * as THREE from 'three';
 import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
@@ -18,7 +18,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 const rand = (a, b) => a + Math.random() * (b - a);
 
-// Valeur animée à partir de points clés [[temps, valeur], ...] avec des transitions douces
+// Value animated from key points [[time, value], ...] with soft transitions
 function keys(u, points) {
     for (let i = 1; i < points.length; i++) {
         if (u <= points[i][0]) {
@@ -45,9 +45,9 @@ function toTexture(c, repeatX = 1, repeatY = 1) {
     return t;
 }
 
-// ---------- Textures dessinées au canvas ----------
+// ---------- Textures drawn on the canvas ----------
 
-// Planches de bois (sol, mur, caisse)
+// Wooden planks (floor, wall, crate)
 function plankTexture(dark = 1) {
     const [c, g] = makeCanvas(256, 256);
     g.fillStyle = '#5b3a1f'; g.fillRect(0, 0, 256, 256);
@@ -66,7 +66,7 @@ function plankTexture(dark = 1) {
     return c;
 }
 
-// Bandes en diagonale (bordure du panneau, barrières)
+// Diagonal stripes (border of the sign, barriers)
 function drawStripes(g, x, y, w, h, colorA, colorB, size) {
     g.save();
     g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -81,7 +81,7 @@ function drawStripes(g, x, y, w, h, colorA, colorB, size) {
     g.restore();
 }
 
-// Écrit un texte centré et réduit sa taille s'il dépasse la largeur disponible
+// Writes a centered text and reduces its size if it exceeds the available width
 function fitText(g, text, x, y, maxWidth, size, fontTemplate) {
     g.font = fontTemplate.replace('{size}', size);
     const width = g.measureText(text).width;
@@ -97,10 +97,10 @@ function signTexture() {
     g.fillStyle = '#f2c200'; g.fillRect(34, 34, 956, 284);
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 8; g.strokeRect(34, 34, 956, 284);
     g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fitText(g, 'EN CONSTRUCTION', 512, 132, 880, 124, "900 {size}px Impact, 'Arial Black', sans-serif");
+    fitText(g, 'UNDER CONSTRUCTION', 512, 132, 880, 124, "900 {size}px Impact, 'Arial Black', sans-serif");
     g.fillStyle = '#3a2a00';
-    fitText(g, "L'authentification arrive bientôt", 512, 238, 840, 58, "italic 700 {size}px Georgia, serif");
-    // quelques éraflures pour faire vieux panneau
+    fitText(g, "Authentication is coming soon", 512, 238, 840, 58, "italic 700 {size}px Georgia, serif");
+    // a few scratches to make it look like an old sign
     g.strokeStyle = 'rgba(60,40,0,.25)'; g.lineWidth = 2;
     for (let i = 0; i < 26; i++) {
         const x = rand(40, 980), y = rand(40, 310);
@@ -115,12 +115,12 @@ function barrierTexture() {
     g.fillStyle = '#f4f1ea'; g.fillRect(40, 30, 432, 68);
     g.strokeStyle = '#222'; g.lineWidth = 4; g.strokeRect(40, 30, 432, 68);
     g.fillStyle = '#222'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fitText(g, 'CHANTIER INTERDIT (sauf aux chats)', 256, 66, 400, 34, "bold {size}px Georgia, serif");
+    fitText(g, 'NO ENTRY (except for cats)', 256, 66, 400, 34, "bold {size}px Georgia, serif");
     g.strokeStyle = '#222'; g.lineWidth = 6; g.strokeRect(0, 0, 512, 128);
     return c;
 }
 
-// Le plan : une maquette du futur formulaire de connexion (avec des mots de passe qui ne passent pas)
+// The plan: a mock-up of the future login form (with passwords that do not work)
 function blueprintTexture() {
     const [c, g] = makeCanvas(512, 384);
     g.fillStyle = '#1c4f93'; g.fillRect(0, 0, 512, 384);
@@ -130,9 +130,9 @@ function blueprintTexture() {
     g.strokeStyle = '#e8f1ff'; g.fillStyle = '#e8f1ff'; g.lineWidth = 5;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = 'bold 46px Georgia, serif';
-    g.fillText('PLAN : CONNEXION', 256, 48);
+    g.fillText('PLAN: LOGIN', 256, 48);
     g.textAlign = 'left'; g.font = 'bold 40px Georgia, serif';
-    const rows = [['mdp : 1234', false], ['mdp : password', false], ['mdp : miaou', true]];
+    const rows = [['pwd: 1234', false], ['pwd: password', false], ['pwd: meow', true]];
     rows.forEach(([text, ok], i) => {
         const y = 128 + i * 66;
         g.fillStyle = '#e8f1ff'; g.fillText(text, 40, y);
@@ -144,23 +144,23 @@ function blueprintTexture() {
     });
     g.strokeStyle = '#e8f1ff'; g.lineWidth = 5; g.strokeRect(96, 316, 320, 54);
     g.textAlign = 'center'; g.fillStyle = '#e8f1ff'; g.font = 'bold 34px Georgia, serif';
-    g.fillText('Entrer (bientôt)', 256, 344);
+    g.fillText('Enter (soon)', 256, 344);
     return c;
 }
 
-// Le compteur "jours sans accident" : on le redessine à chaque changement
+// The "days without accident" counter: it is redrawn at each change
 function drawCounter(g, days, flash) {
     g.fillStyle = '#1b1b1b'; g.fillRect(0, 0, 256, 192);
     g.strokeStyle = '#f2c200'; g.lineWidth = 8; g.strokeRect(6, 6, 244, 180);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#f4f1ea'; g.font = 'bold 22px Georgia, serif';
-    g.fillText(days > 1 ? 'SECONDES SANS' : 'SECONDE SANS', 128, 36);
+    g.fillText(days > 1 ? 'SECONDS WITHOUT' : 'SECOND WITHOUT', 128, 36);
     g.fillText('ACCIDENT', 128, 64);
     g.fillStyle = flash ? '#ff4d3d' : '#7dff8a';
     g.font = "900 82px 'Arial Black', Impact, sans-serif";
     g.fillText(String(days), 128, 128);
     g.fillStyle = '#9a9a9a'; g.font = '18px Georgia, serif';
-    g.fillText('(record : 31)', 128, 170);
+    g.fillText('(record: 31)', 128, 170);
 }
 
 let cachedDust = null;
@@ -174,7 +174,7 @@ function dustTexture() {
     return cachedDust;
 }
 
-// ---------- Les objets du décor ----------
+// ---------- The objects of the set ----------
 
 const wood = (color = 0x6b4526) => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
 const metal = (color = 0x8d8f94) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.8 });
@@ -184,26 +184,26 @@ function shadowed(mesh) {
     return mesh;
 }
 
-// Casque de chantier : coque, bande réfléchissante, visière, nervures.
-// Il se pose sur la tête du chat (repère local de la tête).
+// Hard hat: shell, reflective band, visor, ribs.
+// It is put on the head of the cat (local frame of the head).
 function makeHardHat(color) {
     const hat = new THREE.Group(); hat.name = 'HardHat';
     const plastic = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.05 });
     const R = 0.58;
     const dome = new THREE.Group(); dome.scale.set(1, 0.84, 1.08); hat.add(dome);
     dome.add(shadowed(new THREE.Mesh(new THREE.SphereGeometry(R, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), plastic)));
-    // trois nervures qui passent par-dessus le casque, de l'avant vers l'arrière
+    // three ribs that go over the hat, from front to back
     for (const x of [-0.24, 0, 0.24]) {
         const r = Math.sqrt(R * R - x * x) + 0.005;
         const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.028, 8, 32, Math.PI), plastic);
         rib.rotation.y = Math.PI / 2; rib.position.x = x;
         dome.add(shadowed(rib));
     }
-    // bande réfléchissante autour de la coque
+    // reflective band around the shell
     const band = new THREE.Mesh(new THREE.TorusGeometry(Math.sqrt(R * R - 0.15 * 0.15) + 0.006, 0.022, 8, 48),
         new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 0.2, metalness: 0.7 }));
     band.rotation.x = Math.PI / 2; band.position.y = 0.15; dome.add(band);
-    // bord tout autour et visière à l'avant
+    // edge all around and visor at the front
     const rim = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.05, 48), plastic));
     rim.position.y = 0.01; hat.add(rim);
     const visor = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.045, 32, 1, false, -Math.PI / 2, Math.PI), plastic));
@@ -238,7 +238,7 @@ function makeBarrier(tex) {
     return g;
 }
 
-// Girophare : dôme orange qui clignote, avec sa lumière et son halo
+// Beacon: orange dome that flashes, with its light and its halo
 function makeBeacon() {
     const g = new THREE.Group();
     const foot = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x222226, roughness: 0.6 })));
@@ -257,14 +257,14 @@ function makeHammer() {
     const g = new THREE.Group();
     const steel = metal(0x9ea2a9);
     const rubber = new THREE.MeshStandardMaterial({ color: 0xc8321e, roughness: 0.8 });
-    // manche en bois, avec une poignée en caoutchouc rouge et un petit bouchon au bout
+    // wooden handle, with a red rubber grip and a small plug at the end
     const handle = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.74, 14), wood(0xb07a3c)));
     handle.rotation.x = Math.PI / 2; handle.position.z = 0.2; g.add(handle);
     const grip = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 14), rubber));
     grip.rotation.x = Math.PI / 2; grip.position.z = -0.03; g.add(grip);
     const cap = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), rubber));
     cap.position.z = -0.18; g.add(cap);
-    // tête : bloc central, face de frappe ronde d'un côté, panne fendue (la griffe) de l'autre
+    // head: central block, round striking face on one side, split peen (the claw) on the other
     const head = new THREE.Group(); head.name = 'HammerHead'; head.position.z = 0.6; g.add(head);
     const block = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.13), steel)); head.add(block);
     const face = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.068, 0.1, 16), steel));
@@ -276,7 +276,7 @@ function makeHammer() {
     return g;
 }
 
-// Marteau piqueur : le bas touche le sol (y = 0), la poignée est à environ 0,9
+// Jackhammer: the bottom touches the ground (y = 0), the handle is at about 0.9
 function makeJackhammer() {
     const g = new THREE.Group();
     const yellow = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.45, metalness: 0.2 });
@@ -300,7 +300,7 @@ function makeJackhammer() {
     return g;
 }
 
-// Les trois objets que Kevin essaie de jongler
+// The three objects Kevin tries to juggle
 function makeJuggleItems() {
     const brick = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.14, 0.15), new THREE.MeshStandardMaterial({ color: 0x9b4a35, roughness: 0.9 })));
     const ball = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd8221b, roughness: 0.4 })));
@@ -345,7 +345,7 @@ function makeMug() {
     return g;
 }
 
-// Lanterne accrochée au mur, qui éclaire un coin de la scène
+// Lantern hung on the wall, which lights up a corner of the scene
 function makeLantern() {
     const g = new THREE.Group();
     const iron = new THREE.MeshStandardMaterial({ color: 0x1b1a19, roughness: 0.5, metalness: 0.6 });
@@ -363,7 +363,7 @@ function makeLantern() {
     return g;
 }
 
-// ---------- Petits effets : étincelles, poussière, vapeur ----------
+// ---------- Small effects: sparks, dust, steam ----------
 
 function createParticles(max, blending, size, opacity = 1) {
     const geo = new THREE.BufferGeometry();
@@ -400,11 +400,11 @@ function createParticles(max, blending, size, opacity = 1) {
     };
 }
 
-// ---------- Les chats ----------
+// ---------- The cats ----------
 
 const FILES = ['kevin', 'dr_purrfect', 'monsieur_moustache'];
 
-// Découpe un chat en pièces articulées (bras, jambes, tête), comme sur la table de la taverne
+// Cuts a cat into articulated pieces (arms, legs, head), like on the tavern table
 function rigCat(gltf, name) {
     const root = gltf.scene.getObjectByName('Cat') || gltf.scene;
     const group = new THREE.Group(); group.name = name;
@@ -429,7 +429,7 @@ function rigCat(gltf, name) {
 }
 
 function wearHardHat(cat, color) {
-    // le chapeau de paille de Kevin laisse la place au casque
+    // the straw hat of Kevin makes room for the hard hat
     for (const n of ['Hat', 'Hat_Strap']) {
         const old = cat.head.getObjectByName(n);
         if (old) { old.visible = false; }
@@ -441,58 +441,58 @@ function wearHardHat(cat, color) {
     cat.hat = hat;
 }
 
-// ---------- Le scénario (une boucle dure LOOP secondes) ----------
-// Tout est calculé à partir du temps de la boucle : la même seconde donne toujours la même image.
+// ---------- The scenario (a loop lasts LOOP seconds) ----------
+// Everything is computed from the time of the loop: the same second always gives the same image.
 
 const LOOP = 45;
 const BLACK_LINES = [
-    'Reprise des travaux…',
-    'Rapport d\'incident n° 47 : Kevin.',
-    'Le chantier reprend. Kevin a promis d\'être sérieux.',
-    'Merci de votre patience. Les chats s\'occupent de tout.',
-    'Un accident est un accident. Deux, c\'est Kevin.'
+    'Work resumes…',
+    'Incident report no. 47: Kevin.',
+    'The site is back in business. Kevin promised to be serious.',
+    'Thank you for your patience. The cats are taking care of everything.',
+    'One accident is an accident. Two is Kevin.'
 ];
 
-// Lieux importants, en (x, z)
+// Important places, as (x, z)
 const K_HOME = [3.85, 0], K_BSTAND = [3.85, 1.7], BUCKET_AT = [3.0, 1.7];
 const K_CSTAND = [2.85, 2.8], CONE_AT = [2.0, 2.8], K_JUGGLE = [3.7, 0.8];
 const M_HOME = [-3.4, 0.9], D_HOME = [0.1, 2.5];
 const POST_X = 2.6;
-const K_LAND = [3.95, 1.5], K_FLIGHT = 1.25;                       // Kevin projeté par l'explosion
+const K_LAND = [3.95, 1.5], K_FLIGHT = 1.25;                       // Kevin thrown by the explosion
 const DOC_FLEE = [[0.4, 2.5], [1.3, 3.1], [0.3, 3.2], [1.3, 2.8], [2.0, 2.3]];
 const DOC_DIVE_TO = [3.15, 2.6];
 const JACK_POINTS = [[-2.78, 0.9], [-0.5, 1.3], [1.2, 1.1], [2.3, 0.25]];
 const CONE_LAUNCH = [1.4, 4.75];
 
-// Horaire (en secondes)
+// Schedule (in seconds)
 const T = {
-    stretch: [4.2, 8.0],                         // Moustache fait une pause
-    kStop: 8.6, kBelt: 9.3,                      // Kevin range son marteau
+    stretch: [4.2, 8.0],                         // Moustache takes a break
+    kStop: 8.6, kBelt: 9.3,                      // Kevin puts his hammer away
     kWalkB: [9.3, 10.9], kTurnB: [10.9, 11.3], kGrabB: [11.3, 12.4],
     kWalkC: [12.4, 13.4], kTurnC: [13.4, 13.8], kGrabC: [13.8, 14.8],
     kWalkJ: [14.8, 16.8], kTurnJ: [16.8, 17.3],
     toss: 17.4, juggle: 18.6, throw: 24.15, flight: 1.45
 };
-T.hit = T.throw + T.flight;                      // le seau tombe sur Moustache
-T.jackGo = T.hit + 1.3;                          // le marteau piqueur se met à sauter
-T.ram = T.hit + 4.2;                             // il percute le poteau et explose
-T.flee = T.ram - 1.25;                           // Dr Purrfect jette son plan et s'enfuit
-T.fall0 = T.ram + 0.2;                           // le panneau tombe
+T.hit = T.throw + T.flight;                      // the bucket falls on Moustache
+T.jackGo = T.hit + 1.3;                          // the jackhammer starts to jump
+T.ram = T.hit + 4.2;                             // it hits the post and explodes
+T.flee = T.ram - 1.25;                           // Dr Purrfect throws her plan and runs away
+T.fall0 = T.ram + 0.2;                           // the sign falls
 T.fallDur = 1.1;
-T.slam = T.fall0 + T.fallDur * 0.966;            // il s'écrase : le plot saute
+T.slam = T.fall0 + T.fallDur * 0.966;            // it crashes: the cone jumps
 T.coneFlight = 1.9;
-T.coneHit = T.slam + T.coneFlight;               // le plot retombe sur la tête de Dr Purrfect
+T.coneHit = T.slam + T.coneFlight;               // the cone falls back on the head of Dr Purrfect
 T.rise = T.ram + 1.9; T.stand = T.ram + 2.7;
 T.fadeOut = 36.5; T.black = 37.7;
 
 const G = 9.8;
-const JB = 0.37, JF = 1.11;                       // jonglage : un lancer toutes les 0,5 s, 1,25 s de vol
+const JB = 0.37, JF = 1.11;                       // juggling: one throw every 0.5 s, 1.25 s of flight
 const prog = (a, b, t) => clamp((t - a) / (b - a), 0, 1);
 const sm = (a, b, t) => ease(prog(a, b, t));
 const lerp2 = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
 const headingOf = (p, q) => Math.atan2(q[0] - p[0], q[1] - p[1]);
 
-// Ligne brisée paramétrée par la distance parcourue
+// Broken line parameterized by the distance traveled
 function makePath(points) {
     const lens = [0];
     for (let i = 1; i < points.length; i++) { lens.push(lens[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])); }
@@ -511,7 +511,7 @@ function makePath(points) {
 const jackPath = makePath(JACK_POINTS);
 const docPath = makePath(DOC_FLEE);
 
-// Distance parcourue par le marteau piqueur : il avance lentement, puis fonce sur le poteau
+// Distance traveled by the jackhammer: it moves slowly, then rushes at the post
 function jackDistance(lt) {
     if (lt < T.jackGo) { return 0; }
     const slowEnd = T.ram - 1.3;
@@ -539,7 +539,7 @@ function resetPose(c) {
     c.head.rotation.copy(c.head.userData.baseRot);
 }
 
-// Chute en arrière : bascule, bras en l'air, petit rebond, puis il reste étendu
+// Fall backwards: tips over, arms in the air, small bounce, then stays lying
 function applyFall(c, tf, extraFlip = 0) {
     if (tf < 0) { return false; }
     const f = clamp(tf / 0.85, 0, 1);
@@ -557,11 +557,11 @@ function applyFall(c, tf, extraFlip = 0) {
     return true;
 }
 
-// ---------- La scène ----------
+// ---------- The scene ----------
 
 async function start() {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.fonts && document.fonts.ready) { await document.fonts.ready; }   // pour que le texte du panneau soit mesuré avec la bonne police
+    if (document.fonts && document.fonts.ready) { await document.fonts.ready; }   // so that the text of the sign is measured with the right font
 
     const fade = document.getElementById('construction-fade');
     const fadeText = document.getElementById('construction-fade-text');
@@ -583,7 +583,7 @@ async function start() {
     const LOOK_Y = 2.0;
     let camAspect = 1.6;
 
-    // Lumières : lampe chaude de face, lueur froide derrière, spot sur Dr Purrfect, girophares, lanterne et flash de l'explosion
+    // Lights: warm lamp from the front, cold glow behind, spot on Dr Purrfect, beacons, lantern and flash of the explosion
     scene.add(new THREE.HemisphereLight(0xffe2b0, 0x2a1a10, 0.6));
     const key = new THREE.DirectionalLight(0xffd9a0, 2.1);
     key.position.set(-5, 9, 8);
@@ -606,14 +606,14 @@ async function start() {
     blast.position.set(2.3, 0.9, 0.9);
     scene.add(blast);
 
-    // Sol et mur du fond en planches
+    // Floor and back wall made of planks
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(34, 14), new THREE.MeshStandardMaterial({ map: toTexture(plankTexture(), 10, 5), roughness: 0.9 }));
     floor.rotation.x = -Math.PI / 2; floor.position.z = 2; floor.receiveShadow = true; scene.add(floor);
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(34, 12), new THREE.MeshStandardMaterial({ map: toTexture(plankTexture(0.7), 11, 4), roughness: 0.95 }));
     wall.position.set(0, 6, -3.2); wall.receiveShadow = true; scene.add(wall);
     const lantern = makeLantern(); lantern.position.set(-4.9, 3.9, -3.15); scene.add(lantern);
 
-    // Le panneau, ses poteaux, ses girophares et le compteur : un seul groupe, pour qu'il puisse tomber d'un bloc
+    // The sign, its posts, its beacons and the counter: a single group, so that it can fall as one block
     const signGroup = new THREE.Group(); scene.add(signGroup);
     for (const x of [-POST_X, POST_X]) {
         const post = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.2, 0.28), wood(0x5a3a20)));
@@ -633,7 +633,7 @@ async function start() {
     const setNail = (depth) => nail.position.set(NAIL_X + 0.12 - depth, 1.25, 0);
     setNail(0);
 
-    // Compteur "secondes sans accident"
+    // "Seconds without accident" counter
     const [counterCanvas, counterCtx] = makeCanvas(256, 192);
     const counterTexture = toTexture(counterCanvas);
     let shownSeconds = -1, shownFlash = false;
@@ -647,7 +647,7 @@ async function start() {
     const counter = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.75, 0.06), new THREE.MeshStandardMaterial({ map: counterTexture, roughness: 0.6 })));
     counter.position.set(-POST_X - 0.1, 1.55, 0.22); counter.rotation.z = 0.04; signGroup.add(counter);
 
-    // Décor posé au sol : rien dans la zone où le panneau va tomber (x entre -2,9 et 2,9, z entre 0 et 4,4)
+    // Set placed on the floor: nothing in the area where the sign will fall (x between -2.9 and 2.9, z between 0 and 4.4)
     for (const [x, z, r] of [[-4.3, 3.0, 0.3], [-3.5, 3.9, 0.1], [4.7, 3.7, 0.4]]) { const cone = makeCone(); cone.position.set(x, 0, z); cone.rotation.y = r; scene.add(cone); }
     const barrierTex = toTexture(barrierTexture());
     for (const [x, z, r] of [[-1.6, -1.1, 0.12], [1.6, -1.0, -0.1]]) { const b = makeBarrier(barrierTex); b.position.set(x, 0, z); b.rotation.y = r; scene.add(b); }
@@ -656,7 +656,7 @@ async function start() {
     const mug = makeMug(); mug.position.set(4.35, 0.95, -1.15); scene.add(mug);
     const bricks = makeBricks(); bricks.position.set(-4.3, 0, -1.4); bricks.rotation.y = 0.25; scene.add(bricks);
 
-    // Les objets de Kevin, chacun dans un groupe centré sur son milieu : seau, plot, marteau. Plus le plot que le panneau fera sauter.
+    // The objects of Kevin, each in a group centered on its middle: bucket, cone, hammer. Plus the cone that the sign will make jump.
     const wrap = (obj, dy, dz = 0) => { const g = new THREE.Group(); obj.position.set(0, dy, dz); g.add(obj); scene.add(g); return g; };
     const bucketItem = wrap(makeBucket(), -0.21);
     const coneItem = wrap(makeCone(), -0.48);
@@ -665,7 +665,7 @@ async function start() {
     const items = [bucketItem, coneItem, hammerItem];
     const FLOOR_Y = [0.21, 0.48, 0.09];
 
-    // Poussière dans la lumière, étincelles, éclats de sol, fumée, vapeur du café et boules de feu
+    // Dust in the light, sparks, floor chips, smoke, coffee steam and fireballs
     const motes = createParticles(70, THREE.AdditiveBlending, 0.07);
     for (let i = 0; i < 70; i++) { motes.emit(rand(-6, 6), rand(0.3, 4.5), rand(-2, 4), rand(-0.03, 0.03), rand(0.0, 0.04), rand(-0.03, 0.03), 0xffd9a0, 99999); }
     const sparks = createParticles(200, THREE.AdditiveBlending, 0.13);
@@ -678,7 +678,7 @@ async function start() {
         sp.visible = false; scene.add(sp); return sp;
     });
 
-    // Les chats (si les modèles manquent, le décor reste affiché)
+    // The cats (if the models are missing, the set stays displayed)
     const loader = new GLTFLoader();
     let cats = [];
     let kevin, doctor, moustache, blueprint, jack, bit;
@@ -699,20 +699,20 @@ async function start() {
         cats = [];
     }
 
-    // ---- Petits outils de calcul ----
+    // ---- Small calculation tools ----
     const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
     const qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), qC = new THREE.Quaternion();
     const eul = new THREE.Euler();
     const Z_AXIS = new THREE.Vector3(0, 0, 1), X_AXIS = new THREE.Vector3(1, 0, 0);
     const quatE = (x, y, z) => new THREE.Quaternion().setFromEuler(eul.set(x, y, z));
     const Q_ID = new THREE.Quaternion();
-    // une pose = position + orientation dans le monde
+    // a pose = position + orientation in the world
     const pose = (p, q) => ({ p: p.clone(), q: q.clone() });
     const blendPose = (A, B, u) => ({ p: A.p.clone().lerp(B.p, u), q: A.q.clone().slerp(B.q, u) });
     const putItem = (obj, P) => { obj.position.copy(P.p); obj.quaternion.copy(P.q); };
     const apexOf = (cat) => { const b = new THREE.Box3().setFromObject(cat.hat); const c = b.getCenter(new THREE.Vector3()); return new THREE.Vector3(c.x, b.max.y, c.z); };
 
-    // ---- Constantes mesurées une fois que les chats sont en place ----
+    // ---- Constants measured once the cats are in place ----
     let M_APEX = new THREE.Vector3(M_HOME[0], 2.3, M_HOME[1]);
     let D_APEX_Y = 2.3, J0 = new THREE.Vector3(JACK_POINTS[0][0], 0, JACK_POINTS[0][1]);
     if (cats.length) {
@@ -722,27 +722,27 @@ async function start() {
         scene.updateMatrixWorld(true);
         M_APEX = apexOf(moustache); D_APEX_Y = apexOf(doctor).y;
     }
-    // le marteau piqueur est tenu à 62 cm devant Moustache
+    // the jackhammer is held 62 cm in front of Moustache
     const JACK_HELD = new THREE.Vector3(M_HOME[0] + 0.62, 0, M_HOME[1]);
     J0.copy(JACK_HELD);
 
-    // ---- Poses des objets ----
-    const idxOf = [0, 1, 2];                                       // ordre des lancers : seau, plot, marteau
-    const Q_HAMMER_UP = quatE(-Math.PI / 2, 0, 0);                 // le marteau tenu par le manche, tête en haut
+    // ---- Poses of the objects ----
+    const idxOf = [0, 1, 2];                                       // order of the throws: bucket, cone, hammer
+    const Q_HAMMER_UP = quatE(-Math.PI / 2, 0, 0);                 // the hammer held by the handle, head up
     const SLOT_R = new THREE.Vector3(K_JUGGLE[0] + 0.62, 0.95, K_JUGGLE[1] + 0.45);
     const SLOT_L = new THREE.Vector3(K_JUGGLE[0] - 0.62, 0.95, K_JUGGLE[1] + 0.45);
-    const WAIT_R = new THREE.Vector3(K_JUGGLE[0] + 0.62, 0.95, K_JUGGLE[1] + 0.02);   // le marteau attend dans la main droite
+    const WAIT_R = new THREE.Vector3(K_JUGGLE[0] + 0.62, 0.95, K_JUGGLE[1] + 0.02);   // the hammer waits in the right hand
     const baseQ = (i) => (i === 2 ? Q_HAMMER_UP : Q_ID);
     const spinQ = (i, turns) => new THREE.Quaternion().setFromAxisAngle(Z_AXIS, (i === 0 ? 2 : 1) * Math.PI * turns).multiply(baseQ(i));
-    // Jonglage en cascade : un lancer toutes les JB secondes, en alternant les mains ; chaque objet vole JF secondes
-    // d'une main à l'autre et reste ensuite un instant dans la main qui l'a attrapé.
+    // Cascade juggling: one throw every JB seconds, alternating the hands; each object flies JF seconds
+    // from one hand to the other and then stays a moment in the hand that caught it.
     function juggleState(i, lt) {
         const start = i === 0 ? SLOT_R : i === 1 ? SLOT_L : WAIT_R;
         const first = T.juggle + idxOf[i] * JB;
         if (lt < first) { return pose(start, spinQ(i, 0)); }
         let k = Math.floor((lt - first) / (3 * JB));
         let n = idxOf[i] + 3 * k;
-        while (i !== 0 && T.juggle + n * JB >= T.throw - 1e-6) { k -= 1; n -= 3; lt = T.juggle + n * JB + 3 * JB - 1e-6; }   // après le lancer du seau, il garde ce qu'il a dans les mains
+        while (i !== 0 && T.juggle + n * JB >= T.throw - 1e-6) { k -= 1; n -= 3; lt = T.juggle + n * JB + 3 * JB - 1e-6; }   // after the throw of the bucket, he keeps what he has in his hands
         const tau = lt - (T.juggle + n * JB);
         const fromRight = n % 2 === 0;
         const from = k === 0 ? start : (fromRight ? SLOT_R : SLOT_L);
@@ -750,7 +750,7 @@ async function start() {
         const u = clamp(tau / JF, 0, 1);
         const p = from.clone().lerp(to, u);
         p.y += 4 * (G * JF * JF / 8) * u * (1 - u);
-        p.z += [0.1, 0.8, 1.6][i] * Math.pow(Math.sin(Math.PI * u), 0.3);   // chaque objet vole dans son propre couloir : ils ne se croisent jamais
+        p.z += [0.1, 0.8, 1.6][i] * Math.pow(Math.sin(Math.PI * u), 0.3);   // each object flies in its own lane: they never cross
         if (u >= 1) { p.y += Math.sin(lt * 6 + i) * 0.01; }
         return pose(p, spinQ(i, k + u));
     }
@@ -769,23 +769,23 @@ async function start() {
         return pose(p, q);
     };
     let hammerAngle = 0;
-    // Le marteau passe de la ceinture à la main droite en contournant le corps de Kevin
+    // The hammer goes from the belt to the right hand going around the body of Kevin
     const beltToHand = (u) => {
         const A = bodyPose(BELT, Q_BELT), B = juggleState(2, T.juggle - 1e-4);
         const P1 = pose(kevin.body.localToWorld(new THREE.Vector3(0.95, 0.8, -0.2)), B.q);
         return u < 0.5 ? blendPose(A, P1, ease(u / 0.5)) : blendPose(P1, B, ease((u - 0.5) / 0.5));
     };
-    // Quand Kevin est projeté par l'explosion, ce qu'il tient tombe tout droit
+    // When Kevin is thrown by the explosion, what he holds falls straight down
     const dropPose = (i, lt) => {
         const A = juggleState(i, T.ram - 1e-4);
-        // le plot et le marteau retombent à des endroits dégagés, loin de l'endroit où Kevin atterrit
+        // the cone and the hammer fall at clear places, far from where Kevin lands
         const rest = i === 1 ? pose(new THREE.Vector3(3.3, 0.48, -0.5), Q_ID) : pose(new THREE.Vector3(4.1, 0.09, -1.0), Q_ID);
         const tauL = Math.sqrt(2 * (A.p.y - rest.p.y) / G);
         const tau = Math.min(Math.max(0, lt - T.ram), tauL);
         const u = tau / tauL;
         return pose(new THREE.Vector3(lerp(A.p.x, rest.p.x, u), A.p.y - 0.5 * G * tau * tau, lerp(A.p.z, rest.p.z, u)), A.q.clone().slerp(rest.q, ease(u)));
     };
-    // Le seau : trajet jusqu'au sommet du casque de Moustache, rebond, puis il roule par terre
+    // The bucket: path to the top of the hat of Moustache, bounce, then it rolls on the ground
     const bucketThrow = (lt) => {
         const A = juggleState(0, T.throw - 1e-4);
         const end = new THREE.Vector3(M_APEX.x, M_APEX.y + 0.21, M_APEX.z);
@@ -806,7 +806,7 @@ async function start() {
         const q = Q_ID.clone().slerp(quatE(0, 0, Math.PI / 2), ease(t / tauL));
         return pose(p, q);
     };
-    // Le plot lancé par le panneau : monte, se retourne, et retombe pointe en bas sur le casque de Dr Purrfect
+    // The cone thrown by the sign: goes up, turns over, and falls point down on the hat of Dr Purrfect
     const coneLaunch = (lt) => {
         const L0 = new THREE.Vector3(CONE_LAUNCH[0], 0.48, CONE_LAUNCH[1]);
         if (lt < T.slam) { return pose(L0, Q_ID); }
@@ -824,7 +824,7 @@ async function start() {
         return pose(new THREE.Vector3(H.x + 0.5 * t, H.y + vy * t - 0.5 * G * t * t, H.z + 1.0 * t),
             quatE(Math.PI, 0, 0).slerp(quatE(Math.PI * 1.5, 0, Math.PI / 2), ease(t / tauL)));
     };
-    // Le plan de Dr Purrfect : lancé en l'air quand elle s'enfuit, il retombe à plat
+    // The plan of Dr Purrfect: thrown in the air when she runs away, it falls flat
     const blueprintFlight = (lt) => {
         const tau = Math.min(lt - T.flee, 0.95);
         const A = new THREE.Vector3(0.4, 0.86, 2.97), B = new THREE.Vector3(-4.5, 0.03, 2.0);
@@ -836,14 +836,14 @@ async function start() {
 
     function updateItems(lt) {
         if (!cats.length) { return; }
-        // --- marteau ---
+        // --- hammer ---
         if (lt < T.kStop) { putItem(hammerItem, handPose()); }
         else if (lt < T.kBelt) { putItem(hammerItem, blendPose(handPose(), bodyPose(BELT, Q_BELT), sm(T.kStop, T.kBelt, lt))); }
         else if (lt < T.toss) { putItem(hammerItem, bodyPose(BELT, Q_BELT)); }
         else if (lt < T.toss + 1.1) { putItem(hammerItem, beltToHand(prog(T.toss, T.toss + 1.1, lt))); }
         else if (lt < T.ram) { putItem(hammerItem, juggleState(2, lt)); }
         else { putItem(hammerItem, dropPose(2, lt)); }
-        // --- seau et plot ---
+        // --- bucket and cone ---
         const spec = [{ it: bucketItem, i: 0, grab: T.kGrabB }, { it: coneItem, i: 1, grab: T.kGrabC }];
         for (const { it, i, grab } of spec) {
             const g0 = grab[0] + 0.55, g1 = grab[0] + 0.9;
@@ -858,8 +858,8 @@ async function start() {
         putItem(launchCone, coneLaunch(lt));
     }
 
-    // ---- Les chats ----
-    const ev = { last: -1 };                                      // pour détecter les moments où il se passe quelque chose
+    // ---- The cats ----
+    const ev = { last: -1 };                                      // to detect the moments when something happens
     const crossed = (t, lt) => ev.last < t && lt >= t;
     let hammerCycle = -1, drillAt = 0, shake = 0, loopCount = 0;
     const sparkBurst = (x, y, z, n, colors, power) => { for (let i = 0; i < n; i++) { sparks.emit(x, y, z, rand(-1, 1) * power, rand(0.3, 1.6) * power, rand(-1, 1) * power, colors[i % colors.length], rand(0.3, 0.7)); } };
@@ -880,7 +880,7 @@ async function start() {
         c.armL.rotation.set(-1.1 + buzz * 0.025 * amp, 0, 0.1);
         c.head.rotation.set(base.x + Math.sin(lt * 60) * 0.03 * amp, base.y, base.z);
         if (stretching) {
-            // il se redresse, étire un bras et regarde ses collègues
+            // he straightens up, stretches an arm and looks at his colleagues
             const u = prog(T.stretch[0], T.stretch[1], lt);
             const arm = Math.sin(Math.PI * clamp(u * 1.4, 0, 1));
             c.armL.rotation.set(lerp(-1.1, -2.9, arm), 0, lerp(0.1, -0.25, arm));
@@ -897,7 +897,7 @@ async function start() {
     }
 
     function poseJack(lt) {
-        // marteau piqueur : tenu par Moustache, puis debout tout seul, puis il saute jusqu'au poteau
+        // jackhammer: held by Moustache, then standing alone, then it jumps to the post
         const held = lt < T.hit;
         const stretching = lt > T.stretch[0] && lt < T.stretch[1];
         let x = JACK_HELD.x, z = JACK_HELD.z, heading = Math.PI / 2, hop = 0, lean = 0, bitAmp = 1;
@@ -927,7 +927,7 @@ async function start() {
         resetPose(c);
         const base = c.head.userData.baseRot;
         let x = D_HOME[0], z = D_HOME[1], h = 0, walking = 0, walkPhase = 0;
-        // --- va-et-vient en lisant son plan ---
+        // --- pacing back and forth while reading her plan ---
         const legs = [[1.5, 3.2, 0.1, -1.2], [5.2, 7.2, -1.2, 0.4], [9.5, 11.5, 0.4, -0.7], [13.5, 15.5, -0.7, 0.4]];
         let xs = D_HOME[0];
         for (const [t0, t1, a, b] of legs) {
@@ -937,21 +937,21 @@ async function start() {
         if (lt < T.flee) {
             x = xs;
             if (!walking) {
-                // à l'arrêt, elle regarde son plan, puis ses collègues
+                // standing still, she looks at her plan, then at her colleagues
                 h = lt < 5.2 && lt > 3.2 ? 0.3 : lt > 7.2 && lt < 9.5 ? -0.4 : 0;
                 if (lt >= T.hit + 0.2) { h = -0.5; }
             }
-            // la tête suit ce qui se passe
+            // the head follows what is happening
             c.head.rotation.set(base.x + (lt > 3.2 && lt < 5.2 ? 0.25 : 0), base.y + (lt > T.hit + 0.2 ? -0.6 : Math.sin(lt * 0.7) * 0.4), base.z);
         }
         c.group.position.set(x, 0, z);
         if (walking) { walkAnim(c, walkPhase, 0.5, false); }
         c.armL.rotation.x = c.armL.rotation.x - 1.35; c.armR.rotation.x = c.armR.rotation.x - 1.35;
         c.armL.rotation.z = -0.5; c.armR.rotation.z = 0.5;
-        if (lt >= T.hit + 0.2 && lt < T.flee) { c.body.position.x = Math.sin(lt * 40) * 0.01; }   // elle tremble
+        if (lt >= T.hit + 0.2 && lt < T.flee) { c.body.position.x = Math.sin(lt * 40) * 0.01; }   // she trembles
 
         if (lt >= T.flee && lt < T.ram) {
-            // --- fuite : elle lance son plan et court ---
+            // --- escape: she throws her plan and runs ---
             const u = prog(T.flee, T.ram, lt);
             const P = docPath.at(docPath.total * u);
             x = P.x; z = P.z; h = P.h;
@@ -962,7 +962,7 @@ async function start() {
             c.body.rotation.x = 0.25;
             c.group.position.set(x, 0, z);
         } else if (lt >= T.ram) {
-            // --- plongeon, glissade, relevée, soulagement, puis assommée ---
+            // --- dive, slide, getting up, relief, then knocked out ---
             const tau = lt - T.ram;
             resetPose(c);
             if (tau < DIVE.dur + 1.2) {
@@ -980,7 +980,7 @@ async function start() {
                 c.group.position.set(x, 0, z);
                 void slide;
             } else {
-                // reste couchée, puis se relève et se tourne vers le panneau
+                // stays lying down, then gets up and turns towards the sign
                 const rise = sm(T.rise, T.stand, lt);
                 x = DIVE.to[0] + 0.08; z = DIVE.to[1];
                 h = lerp(Math.PI / 2, -Math.PI / 2, rise);
@@ -989,7 +989,7 @@ async function start() {
                 c.armL.rotation.set(lerp(-2.9, -0.1, rise), 0, -0.3); c.armR.rotation.set(lerp(-2.9, -0.1, rise), 0, 0.3);
                 c.head.rotation.set(base.x - 0.5 * (1 - rise), base.y, base.z);
                 if (lt >= T.stand) {
-                    // soulagée : elle s'essuie le front
+                    // relieved: she wipes her forehead
                     const w = Math.sin((lt - T.stand) * 5);
                     c.armR.rotation.set(-2.3 + w * 0.15, 0, 0.4);
                     c.body.rotation.x = -0.05;
@@ -1016,7 +1016,7 @@ async function start() {
             x = p[0]; z = p[1]; h = lerp(hPrev, hPath, sm(t0, t0 + 0.35, lt)); walk = true; walkT0 = t0;
         };
         const stay = (p, hh) => { x = p[0]; z = p[1]; h = hh; };
-        if (lt < T.kWalkB[0]) { /* il cloue */ }
+        if (lt < T.kWalkB[0]) { /* he nails */ }
         else if (lt < T.kWalkB[1]) { seg(K_HOME, K_BSTAND, T.kWalkB, -Math.PI / 2, H_B); }
         else if (lt < T.kWalkC[0]) {
             stay(K_BSTAND, lerp(H_B, -Math.PI / 2, sm(T.kTurnB[0], T.kTurnB[1], lt)));
@@ -1035,9 +1035,9 @@ async function start() {
         c.group.rotation.y = h;
 
         if (lt < T.kStop) {
-            // --- il cloue sa planche ---
+            // --- he nails his board ---
             const period = 1.15, cycle = Math.floor(lt / period), u = (lt % period) / period;
-            const s = keys(u, [[0, 1], [0.5, 0], [0.62, 0], [0.74, 1], [1, 1]]);   // 0 : marteau levé, 1 : coup porté
+            const s = keys(u, [[0, 1], [0.5, 0], [0.62, 0], [0.74, 1], [1, 1]]);   // 0: hammer raised, 1: blow struck
             c.armR.rotation.set(lerp(-2.45, -1.4, s), 0, -0.05);
             hammerAngle = lerp(-0.2, 1.15, s);
             c.armL.rotation.set(-1.45 + Math.sin(lt * 2) * 0.03, 0, -0.1);
@@ -1052,7 +1052,7 @@ async function start() {
             c.body.rotation.x = lerp(0.1, 0, u);
         } else if (lt < T.toss) {
             if (walk) { walkAnim(c, (lt - walkT0) * 7.5, 1.0, !(carryR || carryL)); }
-            // bras : relâchés, ou tendus vers ce qu'il porte ou ramasse
+            // arms: relaxed, or stretched towards what he carries or picks up
             const arms = (side, carry) => {
                 const sg = side === 'R' ? 1 : -1;
                 const a = side === 'R' ? c.armR : c.armL;
@@ -1064,25 +1064,25 @@ async function start() {
             c.body.rotation.x += bend;
             c.head.rotation.set(base.x - bend * 0.5, base.y, base.z);
         } else if (lt < T.ram) {
-            // --- il jongle face à nous : chaque bras monte quand il lance, puis suit l'objet qu'il rattrape ---
+            // --- he juggles facing us: each arm goes up when he throws, then follows the object he catches ---
             const w = sm(T.toss, T.toss + 0.9, lt);
             const juggling = lt >= T.juggle && lt < T.throw + 0.6;
             const tt = Math.min(lt, T.throw);
-            const raise = (hand) => {                                   // 1 au moment du lancer de cette main, 0 une demi-période plus tard
+            const raise = (hand) => {                                   // 1 at the moment of the throw of this hand, 0 half a period later
                 const t0 = T.juggle + (hand === 'R' ? 0 : JB);
                 return juggling || lt < T.juggle ? 0.5 + 0.5 * Math.cos(2 * Math.PI * (Math.max(tt, T.juggle) - t0) / (2 * JB)) : 0.5;
             };
             const rR = lt < T.juggle ? 0.5 : raise('R'), rL = lt < T.juggle ? 0.5 : raise('L');
             c.armR.rotation.set(lerp(-0.1, -1.3 - 0.3 * rR, w), 0, lerp(0.5, 0.62, w));
             c.armL.rotation.set(lerp(-0.1, -1.3 - 0.3 * rL, w), 0, lerp(-0.5, -0.62, w));
-            // il suit les objets des yeux : la tête se lève et se tourne de gauche à droite
+            // he follows the objects with his eyes: the head goes up and turns from left to right
             const j = lt - T.juggle;
             const look = lt < T.juggle ? 0 : Math.sin(j * Math.PI / JB * 0.5);
             const sway = lt >= T.throw ? Math.sin((lt - T.throw) * 2.2) * 0.25 : 0;
             c.head.rotation.set(base.x - 0.3 * w, base.y + look * 0.35 * w + sway, base.z);
             c.body.rotation.set(0, 0, Math.sin(j * 2) * 0.02 * w);
         } else {
-            // --- projeté par l'explosion : il décolle, tourne en l'air, retombe et reste étendu ---
+            // --- thrown by the explosion: he takes off, spins in the air, falls and stays lying ---
             const tau = lt - T.ram;
             const f = Math.min(tau, K_FLIGHT);
             const uF = f / K_FLIGHT;
@@ -1109,22 +1109,22 @@ async function start() {
             scene.updateMatrixWorld(true);
             updateItems(lt);
             poseJack(lt);
-            // blueprint : dans les mains jusqu'à la fuite, puis en vol
+            // blueprint: in the hands until the escape, then in flight
             if (lt < T.flee) {
                 const p = doctor.root.localToWorld(new THREE.Vector3(0, 0.86, 0.47));
                 blueprint.position.copy(p);
                 blueprint.quaternion.copy(doctor.root.getWorldQuaternion(qA)).multiply(quatE(-0.1 + Math.sin(lt * 1.3) * 0.02, 0, 0));
             } else { putItem(blueprint, blueprintFlight(lt)); }
         }
-        // --- compteur ---
+        // --- counter ---
         if (lt < T.hit) { updateCounter(Math.floor(lt), false); }
         else { updateCounter(0, Math.floor((lt - T.hit) * 3) % 2 === 0); }
 
-        // --- événements ponctuels ---
+        // --- one-off events ---
         if (cats.length) {
             if (hammerHit !== hammerHitDone) {
                 hammerHitDone = hammerHit;
-                vA.set(2.98, 1.25, 0);                              // le clou
+                vA.set(2.98, 1.25, 0);                              // the nail
                 sparkBurst(vA.x, vA.y, vA.z + 0.05, 9, [0xffb030, 0xffe9a0], 1.6);
                 setNail((hammerHit % 5) * 0.03);
             }
@@ -1145,7 +1145,7 @@ async function start() {
             if (crossed(T.hit + 0.9, lt)) { dustBurst(M_APEX.x - 1.2, 0.2, M_APEX.z, 14, 1.4); }
             if (crossed(T.ram + 1.35, lt)) { dustBurst(K_LAND[0], 0.2, K_LAND[1] - 0.5, 16, 1.5); }
         }
-        // boules de feu et flash
+        // fireballs and flash
         const fb = lt - T.ram;
         fireballs.forEach((sp, i) => {
             const on = fb >= 0 && fb < 0.9 + i * 0.1;
@@ -1159,7 +1159,7 @@ async function start() {
         });
         blast.intensity = fb >= 0 && fb < 0.7 ? 260 * (1 - fb / 0.7) ** 2 : 0;
 
-        // --- le panneau grince, tombe et s'écrase ---
+        // --- the sign creaks, falls and crashes ---
         let sa = 0, sz = 0;
         if (lt >= T.ram && lt < T.fall0) { sz = Math.sin(lt * 38) * 0.012 * prog(T.ram, T.fall0, lt); }
         else if (lt >= T.fall0) {
@@ -1170,7 +1170,7 @@ async function start() {
         signGroup.rotation.set(sa, 0, sz);
         if (lt < T.kStop) { setNail(0); }
 
-        // --- girophares, vapeur, particules ---
+        // --- beacons, steam, particles ---
         beacons.forEach((b, i) => {
             const on = ((lt * 1.5 + i * 0.5) % 1) < 0.22 ? 1 : 0;
             b.bulbMat.emissiveIntensity = lerp(b.bulbMat.emissiveIntensity, on * 2.8, 0.5);
@@ -1182,7 +1182,7 @@ async function start() {
             motes.update(dt, 0, false); sparks.update(dt, 9); dirt.update(dt, 9); steam.update(dt, 0, false); smoke.update(dt, -0.3, false);
         }
 
-        // --- caméra : elle recule pendant la poursuite, et tremble après les chocs ---
+        // --- camera: it moves back during the chase, and shakes after the impacts ---
         shake = Math.max(0, shake - dt * 1.6);
         const dolly = sm(T.hit + 0.8, T.hit + 2.6, lt);
         const zoom = 1 + 0.2 * dolly, pan = 0.9 * dolly;
@@ -1192,12 +1192,12 @@ async function start() {
         camera.position.set(pan + (shake ? Math.sin(lt * 70) * 0.06 * shake : 0), LOOK_Y + 1.3 + (shake ? Math.cos(lt * 63) * 0.05 * shake : 0), base * zoom);
         camera.lookAt(pan, LOOK_Y, 0);
 
-        // --- fondu au noir : le texte arrive quand l'écran est noir et reste lisible plusieurs secondes ---
+        // --- fade to black: the text arrives when the screen is black and stays readable for several seconds ---
         let black = 0, textOp = 0, msgLoop = loopCount;
         const START_HOLD = 0.8, START_FADE = 1.6;
         if (lt < START_HOLD + START_FADE) {
             black = 1 - ease(clamp((lt - START_HOLD) / START_FADE, 0, 1));
-            textOp = loopCount > 0 ? 1 - clamp((lt - 0.6) / 0.8, 0, 1) : 0;     // la phrase de la boucle précédente s'efface
+            textOp = loopCount > 0 ? 1 - clamp((lt - 0.6) / 0.8, 0, 1) : 0;     // the sentence of the previous loop fades out
             msgLoop = loopCount - 1;
         } else if (lt >= T.fadeOut) {
             black = ease(clamp((lt - T.fadeOut) / (T.black - T.fadeOut), 0, 1));
@@ -1209,7 +1209,7 @@ async function start() {
             fadeText.style.whiteSpace = 'pre-line';
             if (textOp > 0) {
                 const secs = Math.floor(T.hit);
-                const line = 'Le chantier a tenu ' + secs + ' secondes sans accident.\n' + BLACK_LINES[((msgLoop % BLACK_LINES.length) + BLACK_LINES.length) % BLACK_LINES.length];
+                const line = 'The site went ' + secs + ' seconds without an accident.\n' + BLACK_LINES[((msgLoop % BLACK_LINES.length) + BLACK_LINES.length) % BLACK_LINES.length];
                 if (fadeText.textContent !== line) { fadeText.textContent = line; }
             }
         }
@@ -1228,7 +1228,7 @@ async function start() {
     resize();
     if (window.ResizeObserver) { new ResizeObserver(resize).observe(canvas); } else { window.addEventListener('resize', resize); }
 
-    // ---- Clic sur un chat : il saute ----
+    // ---- Click on a cat: it jumps ----
     const ray = new THREE.Raycaster();
     canvas.addEventListener('pointerdown', (e) => {
         if (still) { return; }
@@ -1242,7 +1242,7 @@ async function start() {
 
     document.body.classList.add('construction-ready');
 
-    // ---- Image fixe si les animations sont réduites ----
+    // ---- Still image if animations are reduced ----
     if (still) {
         for (let i = 0; i < 240; i++) { updateScene(12 * (i + 1) / 240, 0.05); }
         if (fade) { fade.style.opacity = '0'; }
@@ -1250,7 +1250,7 @@ async function start() {
         return;
     }
 
-    // ---- Boucle : en pause quand la scène n'est pas visible ----
+    // ---- Loop: paused when the scene is not visible ----
     let visible = true, looping = false, loopTime = 0, last = performance.now();
     function frame(now) {
         if (!visible) { looping = false; return; }
@@ -1278,7 +1278,7 @@ async function start() {
 if (canvas) {
     start().catch((e) => {
         console.error(e);
-        // sans WebGL, le texte de la page suffit
+        // without WebGL, the text of the page is enough
         canvas.style.display = 'none';
     });
 }

@@ -5,10 +5,10 @@
 {% block maincontent %}
     <h1>Logs</h1>
 
-    {% set monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
+    {% set monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
 
     {% if availableLogs is empty %}
-        <p class="log-empty">Aucun log pour le moment.</p>
+        <p class="log-empty">No log yet.</p>
     {% else %}
         <nav class="log-months">
             {% for log in availableLogs %}
@@ -23,7 +23,7 @@
             {% for line in lines %}
                 <p class="log-line{{ 'FAILURE' in line ? ' log-failure' }}">{{ line }}</p>
             {% else %}
-                <p class="log-empty">Ce fichier de log est vide.</p>
+                <p class="log-empty">This log file is empty.</p>
             {% endfor %}
         </div>
     {% endif %}

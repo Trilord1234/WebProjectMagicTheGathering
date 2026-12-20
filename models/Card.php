@@ -3,7 +3,7 @@
 namespace models;
 
 /**
- * Représente une carte Magic The Gathering.
+ * Represents a Magic: The Gathering card.
  */
 class Card
 {
@@ -21,8 +21,8 @@ class Card
     private string $urlImg;
 
     /**
-     * Remplit la carte à partir d'un tableau (une ligne de la base par exemple).
-     * Une clé comme "url_img" appelle la méthode setUrlImg().
+     * Fills the card from an array (a row of the database for example).
+     * A key such as "url_img" calls the setUrlImg() method.
      */
     public function hydrate(array $data): void
     {

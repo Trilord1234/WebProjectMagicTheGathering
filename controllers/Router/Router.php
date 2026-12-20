@@ -16,7 +16,7 @@ use controllers\Router\Route\RouteIndex;
 use Twig\Environment;
 
 /**
- * Le routeur lit l'action de l'adresse, trouve la bonne route et la lance.
+ * The router reads the action of the address, finds the right route and runs it.
  */
 class Router
 {
@@ -60,10 +60,10 @@ class Router
     }
 
     /**
-     * Choisit la route d'après l'adresse et la lance.
+     * Chooses the route from the address and runs it.
      *
-     * @param array<string, mixed> $get  contenu de $_GET
-     * @param array<string, mixed> $post contenu de $_POST
+     * @param array<string, mixed> $get  content of $_GET
+     * @param array<string, mixed> $post content of $_POST
      */
     public function routing(array $get, array $post): void
     {
@@ -71,17 +71,17 @@ class Router
         try {
             $action = (string) ($get[$this->action_key] ?? '');
             if (!isset($this->routeList[$action])) {
-                $this->ctrlList['main']->displayError("Cette page n'existe pas.", 404);
+                $this->ctrlList['main']->displayError("This page does not exist.", 404);
                 return;
             }
             $method = empty($post) ? 'GET' : 'POST';
             $params = $method === 'POST' ? array_merge($get, $post) : $get;
             $this->routeList[$action]->action($params, $method);
         } catch (Throwable $e) {
-            // Le détail de l'erreur est écrit dans les logs, l'utilisateur voit seulement un message simple
+            // The details of the error are written in the logs, the user only sees a simple message
             $details = sprintf('action "%s" : %s (%s:%d)', $action, $e->getMessage(), basename($e->getFile()), $e->getLine());
             (new LogService())->log(LogService::ERROR, LogService::FAILURE, $details);
-            $this->ctrlList['main']->displayError("Une erreur est survenue.", 500);
+            $this->ctrlList['main']->displayError("An error occurred.", 500);
         }
     }
 }
