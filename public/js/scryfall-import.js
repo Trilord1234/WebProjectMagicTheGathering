@@ -66,7 +66,10 @@
         }
         var warnings = [];
 
-        setValue('name', face.name || card.name || '');
+        // Nom alternatif (cartes Secret Lair, etc.) : on le garde entre parenthèses, il n'y a qu'un champ nom
+        var cardName = face.name || card.name || '';
+        var altName = face.flavor_name || card.flavor_name || '';
+        setValue('name', altName && altName !== cardName ? cardName + ' (' + altName + ')' : cardName);
         setValue('cost', face.mana_cost || card.mana_cost || '');
         // le formulaire écrit les types avec un tiret simple : "Creature - Elf"
         setValue('types', (face.type_line || card.type_line || '').replace(/\s*—\s*/g, ' - '));
@@ -88,7 +91,7 @@
             warnings.push('Carte à deux faces : l\'autre face (« ' + other.name + ' ») s\'affichera au dos de la carte, quand tu la retournes.');
         }
 
-        var rarities = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', mythic: 'Mythic' };
+        var rarities = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', mythic: 'Mythic', special: 'Special', bonus: 'Bonus' };
         setValue('rarity', rarities[card.rarity] || 'Rare');
 
         // l'extension doit déjà exister sur le site : on la repère par son code, sinon par son nom

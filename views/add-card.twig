@@ -35,7 +35,7 @@
 
         <label for="rarity">Rareté</label>
         <select id="rarity" name="rarity" required>
-            {% for value, label in {'Common': 'Commune', 'Uncommon': 'Peu commune', 'Rare': 'Rare', 'Mythic': 'Mythique'} %}
+            {% for value, label in {'Common': 'Commune', 'Uncommon': 'Peu commune', 'Rare': 'Rare', 'Mythic': 'Mythique', 'Special': 'Spéciale', 'Bonus': 'Bonus'} %}
                 <option value="{{ value }}"{{ rarity == value ? ' selected' }}>{{ label }}</option>
             {% endfor %}
         </select>
