@@ -243,6 +243,7 @@ const reader = createReader(M, binder, cover);        // pages et cartes en 3D
 // La frappe passe par un vrai <input> caché (views/home.twig) ; la couverture n'en montre que le texte.
 const searchInput = document.getElementById('binder-search-input');
 let searchSlot = null;
+let sortBar = null;
 if (searchInput) {
     searchInput.addEventListener('input', () => {
         const found = reader.setFilter(searchInput.value);
@@ -315,6 +316,61 @@ function makeSearchSlot(logoHeight, coverWidth) {
     };
 }
 
+// Choix de l'ordre des cartes : une rangée de boutons gravés sous le logo, celui qui est actif est doré
+const SORT_CHOICES = [['added', 'Ajout'], ['name', 'Nom'], ['rarity', 'Rareté'], ['extension', 'Extension'], ['cost', 'Coût'], ['color', 'Couleur']];
+function makeSortBar(logoHeight, coverWidth) {
+    const W2 = 1024, H2 = 150;
+    const [cv, g] = makeCanvas(W2, H2);
+    const texture = new THREE.CanvasTexture(cv);
+    texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+    const width = coverWidth * 0.72, height = width * H2 / W2;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height),
+        new THREE.MeshStandardMaterial({ map: texture, transparent: true, roughness: 0.75 }));
+    const group = new THREE.Group();
+    mesh.position.y = -(logoHeight / 2 + height * 0.5 + 0.28);        // sous le logo
+    group.add(mesh);
+    let active = 'added', hover = -1;
+    const rects = [];                                                  // position de chaque bouton dans la texture (en pixels)
+
+    function draw() {
+        g.clearRect(0, 0, W2, H2);
+        g.font = '42px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        // largeur de chaque bouton : son texte plus de la marge, le tout réparti sur la largeur disponible
+        const gap = 14, pad = 30, widths = SORT_CHOICES.map(([, label]) => g.measureText(label).width + pad * 2);
+        const scale = (W2 - 16 - gap * (SORT_CHOICES.length - 1)) / widths.reduce((a, b) => a + b, 0);
+        let x = 8;
+        SORT_CHOICES.forEach(([key, label], i) => {
+            const w = widths[i] * scale, y = 24, h = H2 - 48, on = key === active;
+            rects[i] = { x0: x, x1: x + w };
+            g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 22) : g.rect(x, y, w, h);
+            g.fillStyle = 'rgba(255,215,170,.35)'; g.save(); g.translate(0, 3); g.fill(); g.restore();
+            const gr = g.createLinearGradient(0, y, 0, y + h);
+            if (on) { gr.addColorStop(0, '#f0c765'); gr.addColorStop(1, '#b8872c'); }
+            else { gr.addColorStop(0, hover === i ? '#3a1d10' : '#1a0c06'); gr.addColorStop(1, hover === i ? '#4a2514' : '#2e180d'); }
+            g.fillStyle = gr; g.fill();
+            g.lineWidth = 3; g.strokeStyle = on ? 'rgba(255,230,160,.9)' : 'rgba(200,150,70,.5)'; g.stroke();
+            g.fillStyle = on ? '#2a1204' : '#e8c27a'; g.fillText(label, x + w / 2, y + h / 2 + 2);
+            x += w + gap;
+        });
+        texture.needsUpdate = true;
+    }
+    draw();
+    // numéro du bouton sous le pointeur (ou -1)
+    function indexAt(raycaster) {
+        const hit = raycaster.intersectObject(mesh, false)[0];
+        if (!hit || !hit.uv) { return -1; }
+        const px = hit.uv.x * W2;
+        return rects.findIndex((r) => px >= r.x0 && px <= r.x1);
+    }
+    return {
+        group,
+        indexAt,
+        get active() { return active; },
+        set(key) { active = key; draw(); },
+        setHover(i) { if (i !== hover) { hover = i; draw(); } }
+    };
+}
+
 // Logos (public/img/logo.png)
 const logoImg = new Image();
 logoImg.onload = () => {
@@ -335,6 +391,10 @@ logoImg.onload = () => {
         searchSlot.group.position.set(bodyW * 0.5, -C / 2 - 0.006, 0);
         searchSlot.group.rotation.set(Math.PI / 2, 0, Math.PI);
         cover.add(searchSlot.group);
+        sortBar = makeSortBar(lw * 0.62 * ratio, bodyW);
+        sortBar.group.position.set(bodyW * 0.5, -C / 2 - 0.006, 0);
+        sortBar.group.rotation.set(Math.PI / 2, 0, Math.PI);
+        cover.add(sortBar.group);
     }
     const onCase = new THREE.Mesh(new THREE.PlaneGeometry(lw * 0.9, lh * 0.9),
         new THREE.MeshStandardMaterial({ map: logoTexture(logoImg, false), transparent: true, roughness: 0.6 }));
@@ -492,6 +552,12 @@ function overSearch(event) {
     aim(event);
     return searchSlot.hit(ray);
 }
+// Numéro du bouton de tri sous la souris (-1 si aucun) ; même règle que pour le champ de recherche
+function overSort(event) {
+    if (!sortBar || reader.turned !== 0 || reader.busy) { return -1; }
+    aim(event);
+    return sortBar.indexAt(ray);
+}
 function overBinder(event) { aim(event); return ray.intersectObject(binder, true).some((h) => isShown(h.object)); }
 function overPage(event) {
     aim(event);
@@ -512,7 +578,9 @@ canvas.addEventListener('pointermove', (e) => {
     if (state === 'reading' && !zoomOpen()) {
         const o = overPage(e);
         reader.setHover(o && o.userData.kind === 'card' ? o : null);
-        canvas.style.cursor = (o || overSearch(e)) ? 'pointer' : 'default';
+        const sortIndex = overSort(e);
+        if (sortBar) { sortBar.setHover(sortIndex); }
+        canvas.style.cursor = (o || overSearch(e) || sortIndex >= 0) ? 'pointer' : 'default';
     }
 });
 
@@ -524,6 +592,10 @@ canvas.addEventListener('click', (e) => {
     if (state === 'idle' && overBinder(e)) { openBinder(); return; }
     if (state === 'idle' && props.click(e)) { return; }
     if (state === 'reading' && !zoomOpen() && overSearch(e)) { searchInput.focus({ preventScroll: true }); return; }
+    if (state === 'reading' && !zoomOpen()) {
+        const choice = overSort(e);
+        if (choice >= 0) { sortBar.set(SORT_CHOICES[choice][0]); reader.setSort(SORT_CHOICES[choice][0]); return; }
+    }
     if (state === 'reading' && !zoomOpen()) {
         const o = overPage(e);
         if (!o) { return; }

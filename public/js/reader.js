@@ -423,22 +423,64 @@ export function createReader(M, binder, cover) {
     // ----- Recherche par nom -----
     // On ignore les majuscules et les accents ; tous les mots tapés doivent se trouver dans le nom.
     const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    function setFilter(text) {
-        const words = plain(text).split(/\s+/).filter(Boolean);
-        const list = words.length === 0 ? allItems : allItems.filter((el) => {
+    // ----- Tri -----
+    // 'added' garde l'ordre de la liste ; les autres ordres départagent les égalités par le nom
+    const RARITY_RANK = { Common: 0, Uncommon: 1, Rare: 2, Mythic: 3, Special: 4, Bonus: 5 };
+    const byName = (a, b) => (a.dataset.name || '').localeCompare(b.dataset.name || '', undefined, { sensitivity: 'base' });
+    // Valeur de mana : les nombres comptent pour eux-mêmes, chaque symbole de couleur pour 1, X pour 0
+    function manaValue(cost) {
+        let total = 0;
+        (cost || '').replace(/\{([^}]*)\}/g, (all, symbol) => { total += /^\d+$/.test(symbol) ? Number(symbol) : (symbol.toUpperCase() === 'X' ? 0 : 1); return all; });
+        return total;
+    }
+    // Couleur : blanc, bleu, noir, rouge, vert, puis les paires dans l'ordre habituel (alliées puis ennemies),
+    // puis les cartes à 3 couleurs ou plus regroupées par combinaison, puis les incolores
+    const PAIR_ORDER = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'UG'];
+    const pairMask = (pair) => [...pair].reduce((m, c) => m | (1 << 'WUBRG'.indexOf(c)), 0);
+    const PAIR_RANK = new Map(PAIR_ORDER.map((pair, i) => [pairMask(pair), 10 + i]));
+    function colorRank(cost) {
+        let mask = 0, count = 0;
+        (cost || '').replace(/\{([^}]*)\}/g, (all, symbol) => {
+            symbol.toUpperCase().split('/').forEach((part) => {
+                const i = part === '' ? -1 : 'WUBRG'.indexOf(part);
+                if (i >= 0 && !(mask & (1 << i))) { mask |= 1 << i; count++; }
+            });
+            return all;
+        });
+        if (count === 0) { return 9999; }
+        if (count === 1) { return Math.log2(mask); }
+        if (count === 2) { return PAIR_RANK.get(mask); }
+        return count * 100 + mask;
+    }
+    const SORTERS = {
+        name: byName,
+        color: (a, b) => colorRank(a.dataset.cost) - colorRank(b.dataset.cost) || byName(a, b),
+        rarity: (a, b) => (RARITY_RANK[a.dataset.rarity] ?? 9) - (RARITY_RANK[b.dataset.rarity] ?? 9) || byName(a, b),
+        extension: (a, b) => (a.dataset.extension || '').localeCompare(b.dataset.extension || '', undefined, { sensitivity: 'base' }) || byName(a, b),
+        cost: (a, b) => manaValue(a.dataset.cost) - manaValue(b.dataset.cost) || byName(a, b)
+    };
+    let filterText = '', sortKey = 'added';
+
+    // Reconstruit les pages avec les cartes qui correspondent à la recherche, dans l'ordre choisi
+    function rebuild() {
+        const words = plain(filterText).split(/\s+/).filter(Boolean);
+        let list = words.length === 0 ? allItems.slice() : allItems.filter((el) => {
             const name = plain(el.dataset.name || '');
             return words.every((word) => name.includes(word));
         });
+        if (SORTERS[sortKey]) { list.sort(SORTERS[sortKey]); }
         clearLeaves();
         build(list);
         state.anim = null; state.ft = 0; state.turned = 0; state.hover = null;     // on repart de la première page
         layout();
         return list.length;
     }
+    function setFilter(text) { filterText = text; return rebuild(); }
+    function setSort(key) { sortKey = key; return rebuild(); }
 
     layout();
     return {
-        group, leaves, state, update, setFilter, turn, turnTo, pickables, screenRect, layout,
+        group, leaves, state, update, setFilter, setSort, turn, turnTo, pickables, screenRect, layout,
         setOpen(o) { state.open = o; },
         setHover(card) { state.hover = card; },
         slide(card, to) { card.userData.slideTarget = to; },
