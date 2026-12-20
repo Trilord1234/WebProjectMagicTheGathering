@@ -10,6 +10,26 @@
     const zoomCard = document.getElementById('zoom-card');
     const zoomFlip = document.getElementById('zoom-flip');
     const zoomImg = document.getElementById('zoom-img');
+    const zoomBack = zoom.querySelector('.zoom-back');
+    const defaultBack = zoomBack ? zoomBack.getAttribute('src') : '';      // le dos habituel des cartes
+
+    // Carte à deux faces (images Scryfall) : le dos de la carte est son autre face, dont l'adresse ne change que par "front" / "back".
+    // Si cette image n'existe pas (carte normale), on remet le dos habituel.
+    function otherSide(url) {
+        if (url.indexOf('/front/') !== -1) { return url.replace('/front/', '/back/'); }
+        if (url.indexOf('/back/') !== -1) { return url.replace('/back/', '/front/'); }
+        return '';
+    }
+    function showBack(url) {
+        if (!zoomBack) { return; }
+        const other = otherSide(url);
+        zoomBack.hidden = false;
+        zoomBack.onerror = other === '' ? function () { zoomBack.hidden = true; } : function () {
+            zoomBack.onerror = function () { zoomBack.hidden = true; };      // le dos habituel est absent lui aussi : on le cache
+            zoomBack.src = defaultBack;
+        };
+        zoomBack.src = other || defaultBack;
+    }
     let currentItem = null;
     let currentRect = null;       // position écran de la carte qui a servi de départ
     let onZoomClosed = null;
@@ -58,6 +78,7 @@
         onZoomClosed = closedCallback || null;
 
         zoomImg.src = data.img;
+        showBack(data.img);
         zoomImg.alt = data.name;
         setText('zoom-name', data.name);
         setText('zoom-cost', data.cost);
