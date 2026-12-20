@@ -88,12 +88,14 @@ function placeholderFront(data) {
     return t;
 }
 
+// Une image n'est téléchargée que quand on appelle start() : le classeur ne charge que les pages proches de celle qu'on lit.
 const textures = new Map();
-function loadTexture(url, fallback, onDone) {
+function textureEntry(url, fallback, onDone) {
     if (textures.has(url)) { return textures.get(url); }
     const t = new THREE.Texture();
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    textures.set(url, t);
+    const entry = { texture: t, started: false, start() { if (!entry.started) { entry.started = true; tryLoad(url, !/^https?:/i.test(url)); } } };
+    textures.set(url, entry);
     const tryLoad = (src, last) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -104,8 +106,12 @@ function loadTexture(url, fallback, onDone) {
         };
         img.src = src;
     };
-    tryLoad(url, !/^https?:/i.test(url));
-    return t;
+    return entry;
+}
+function loadTexture(url, fallback, onDone) {
+    const entry = textureEntry(url, fallback, onDone);
+    entry.start();
+    return entry.texture;
 }
 
 export function createReader(M, binder, cover) {
@@ -172,7 +178,9 @@ export function createReader(M, binder, cover) {
         pockets.forEach((el, i) => {                                 // une poche vide reste vide : rien derrière la carte
             const x = cavityX(i % 3), z = cavityZ(Math.floor(i / 3));
             const data = el.dataset;
-            const map = loadTexture(data.img, () => placeholderFront(data));
+            const entry = textureEntry(data.img, () => placeholderFront(data));
+            leaf.userData.loaders.push(entry.start);                   // l'image ne sera téléchargée que quand la feuille sera proche
+            const map = entry.texture;
             const front = new THREE.Mesh(cardGeo, [darkMat, darkMat, new THREE.MeshStandardMaterial({ map, roughness: 0.45 }), darkMat, darkMat, darkMat]);
             front.castShadow = true;
             front.userData = { kind: 'card', pocket: el, xf: x, baseH: 0.022, baseZ: z, lift: 0, slide: 0, slideTarget: 0 };
@@ -227,7 +235,8 @@ export function createReader(M, binder, cover) {
         pockets.forEach((el, i) => {
             const c = i % 3, r = Math.floor(i / 3);
             const material = new THREE.MeshStandardMaterial({ map: backTexture, roughness: 0.5 });
-            useOtherFace(material, el.dataset.img || '');
+            const url = el.dataset.img || '';
+            leaf.userData.loaders.push(() => useOtherFace(material, url));
             const m = new THREE.Mesh(cardGeo, [darkMat, darkMat, material, darkMat, darkMat, darkMat]);
             addPageObject(leaf, m, PAGE_W - cavityX(c), 0.01, cavityZ(r), otherIsBack);
         });
@@ -244,7 +253,7 @@ export function createReader(M, binder, cover) {
         leafData.forEach(([front, back]) => {
             const leaf = new THREE.Group();
             leaf.position.x = HX;
-            leaf.userData = { objs: [], planes: [] };
+            leaf.userData = { objs: [], planes: [], loaders: [], loaded: false };
             const cf = buildFace(leaf, front, ++pageNumber, false);
             const cb = buildFace(leaf, back, ++pageNumber, true);
             addBacks(leaf, front, back, true);               // verso : dos des cartes du recto
@@ -314,7 +323,15 @@ export function createReader(M, binder, cover) {
     // ----- Animation -----
     const state = { ft: 0, turned: 0, anim: null, open: 0, hover: null };
 
+    // Charge les images des feuilles proches de la page lue (les 4 pages suivantes, et la feuille juste tournée) et de celles qui bougent
+    function loadLeaf(leaf) {
+        if (!leaf || leaf.userData.loaded) { return; }
+        leaf.userData.loaded = true;
+        leaf.userData.loaders.forEach((load) => load());
+    }
+
     function layout() {
+        for (let i = state.turned - 1; i <= state.turned + 1; i++) { loadLeaf(leaves[i]); }
         const f = state.ft, frac = f / n;
         const hr = Math.max(0.0001, TB * (1 - frac)), hl = Math.max(0.0001, TB * frac);
         right.scale.y = hr; right.position.y = Y_BASE + hr / 2; right.visible = hr > 0.015;
@@ -330,7 +347,7 @@ export function createReader(M, binder, cover) {
             else { leaf.position.y = yR + (yL - yR) * p + Math.sin(p * Math.PI) * 0.12; }
             leaf.position.x = HX - LEFT_SHIFT * ease(p);
             leaf.visible = show;
-            if (show) { flexLeaf(leaf, p); }
+            if (show) { loadLeaf(leaf); flexLeaf(leaf, p); }
             leaf.userData.cornerFront.visible = p <= 0 && !state.anim;
             leaf.userData.cornerBack.visible = p >= 1 && !state.anim;
         });
