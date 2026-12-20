@@ -10,12 +10,68 @@
     const zoomCard = document.getElementById('zoom-card');
     const zoomFlip = document.getElementById('zoom-flip');
     const zoomImg = document.getElementById('zoom-img');
+    const zoomBack = zoom.querySelector('.zoom-back');
+    const defaultBack = zoomBack ? zoomBack.getAttribute('src') : '';      // le dos habituel des cartes
+
+    // Carte à deux faces (images Scryfall) : le dos de la carte est son autre face, dont l'adresse ne change que par "front" / "back".
+    // Si cette image n'existe pas (carte normale), on remet le dos habituel.
+    function otherSide(url) {
+        if (url.indexOf('/front/') !== -1) { return url.replace('/front/', '/back/'); }
+        if (url.indexOf('/back/') !== -1) { return url.replace('/back/', '/front/'); }
+        return '';
+    }
+    function showBack(url) {
+        if (!zoomBack) { return; }
+        const other = otherSide(url);
+        zoomBack.hidden = false;
+        zoomBack.onerror = other === '' ? function () { zoomBack.hidden = true; } : function () {
+            zoomBack.onerror = function () { zoomBack.hidden = true; };      // le dos habituel est absent lui aussi : on le cache
+            zoomBack.src = defaultBack;
+        };
+        zoomBack.src = other || defaultBack;
+    }
     let currentItem = null;
     let currentRect = null;       // position écran de la carte qui a servi de départ
     let onZoomClosed = null;
 
     function zoomIsOpen() {
         return !zoom.hidden;
+    }
+
+    // Symboles de mana : codes de la police Mana qui existent (le reste reste écrit en texte)
+    const SYMBOLS = new Set("0 1 10 100 1000000 11 12 13 14 15 16 17 18 19 2 20 2b 2g 2r 2u 2w 2x 3 3x 4 4x 5 5x 6 6x 7 8 9 b bg bgp bp br brp c cb cg chaos cr cu cw e fw g gp gu gup gw gwp p r rg rgp rp rw rwp s tap u ub ubp untap up ur urp w wb wbp wp wu wup x y z".split(' '));
+    let showSymbols = false;                 // affichage normal par défaut : {T}, {2}{U}...
+    try { showSymbols = localStorage.getItem('mtg-symbols') === '1'; } catch (e) { /* stockage indisponible : on garde le texte */ }
+
+    // "{W/U}" -> "wu", "{T}" -> "tap" ; vide si le symbole est inconnu
+    function symbolCode(token) {
+        let code = token.slice(1, -1).toLowerCase().replace(/\//g, '');
+        if (code === 't') { code = 'tap'; }
+        if (code === 'q') { code = 'untap'; }
+        return SYMBOLS.has(code) ? code : '';
+    }
+
+    // Écrit un texte de carte, avec les symboles dessinés si l'option est active
+    function setRich(id, text) {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.hidden = text === '';
+        if (!showSymbols) { el.textContent = text; return; }
+        text.split(/(\{[^}]+\})/).forEach(function (part) {
+            const code = /^\{[^}]+\}$/.test(part) ? symbolCode(part) : '';
+            if (code === '') { el.appendChild(document.createTextNode(part)); return; }
+            const icon = document.createElement('i');
+            icon.className = 'ms ms-' + code + ' ms-cost ms-shadow';
+            icon.title = part;
+            el.appendChild(icon);
+        });
+    }
+
+    let richTexts = { cost: '', textbox: '', flavor: '' };
+    function refreshRich() {
+        setRich('zoom-cost', richTexts.cost);
+        setRich('zoom-textbox', richTexts.textbox);
+        setRich('zoom-flavor', richTexts.flavor);
     }
 
     function setText(id, text) {
@@ -58,12 +114,12 @@
         onZoomClosed = closedCallback || null;
 
         zoomImg.src = data.img;
+        showBack(data.img);
         zoomImg.alt = data.name;
         setText('zoom-name', data.name);
-        setText('zoom-cost', data.cost);
+        richTexts = { cost: data.cost, textbox: data.textbox, flavor: data.flavor };
+        refreshRich();
         setText('zoom-types', data.types);
-        setText('zoom-textbox', data.textbox);
-        setText('zoom-flavor', data.flavor);
 
         const meta = [data.rarity, data.extension];
         if (data.illustrator) { meta.push('Illustration : ' + data.illustrator); }
@@ -112,6 +168,22 @@
     });
 
     document.getElementById('zoom-turn').addEventListener('click', flipCard);
+
+    // Bouton : texte normal <-> symboles de mana
+    const symbolsBtn = document.getElementById('zoom-symbols');
+    function updateSymbolsBtn() {
+        const label = showSymbols ? 'Afficher le texte normal' : 'Afficher les symboles de mana';
+        symbolsBtn.setAttribute('aria-pressed', showSymbols ? 'true' : 'false');
+        symbolsBtn.title = label;
+        symbolsBtn.setAttribute('aria-label', label);
+    }
+    symbolsBtn.addEventListener('click', function () {
+        showSymbols = !showSymbols;
+        try { localStorage.setItem('mtg-symbols', showSymbols ? '1' : '0'); } catch (e) { /* tant pis, ce n'est qu'un confort */ }
+        updateSymbolsBtn();
+        refreshRich();
+    });
+    updateSymbolsBtn();
     zoomFlip.addEventListener('click', flipCard);
 
     zoom.querySelectorAll('[data-close]').forEach(function (el) {

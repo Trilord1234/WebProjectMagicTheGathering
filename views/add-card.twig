@@ -16,6 +16,12 @@
     <form class="card-form" method="post" action="index.php?action={{ card ? 'edit-card' : 'add-card' }}">
         {% if card %}
             <input type="hidden" name="id" value="{{ card.id }}">
+        {% else %}
+            {# Récupération automatique : lien Gatherer ou nom de la carte (voir public/js/scryfall-import.js). Ces champs ne sont pas envoyés avec le formulaire. #}
+            <label for="import-link">Récupérer une carte automatiquement</label>
+            <input type="text" id="import-link" autocomplete="off" placeholder="Lien Gatherer (https://gatherer.wizards.com/ZNR/en-us/189/kazandu-valley) ou nom de la carte">
+            <button type="button" id="import-btn">Récupérer la carte</button>
+            <p class="form-help" id="import-status" role="status"></p>
         {% endif %}
 
         <label for="name">Nom de la carte</label>
@@ -29,7 +35,7 @@
 
         <label for="rarity">Rareté</label>
         <select id="rarity" name="rarity" required>
-            {% for value, label in {'Common': 'Commune', 'Uncommon': 'Peu commune', 'Rare': 'Rare', 'Mythic': 'Mythique'} %}
+            {% for value, label in {'Common': 'Commune', 'Uncommon': 'Peu commune', 'Rare': 'Rare', 'Mythic': 'Mythique', 'Special': 'Spéciale', 'Bonus': 'Bonus'} %}
                 <option value="{{ value }}"{{ rarity == value ? ' selected' }}>{{ label }}</option>
             {% endfor %}
         </select>
@@ -49,7 +55,7 @@
         <label for="extension">Extension</label>
         <select id="extension" name="extension" required>
             {% for extension in extensions %}
-                <option value="{{ extension.id }}"{{ extension.id == currentExtensionId ? ' selected' }}>{{ extension.name }}</option>
+                <option value="{{ extension.id }}" data-code="{{ extension.code }}"{{ extension.id == currentExtensionId ? ' selected' }}>{{ extension.name }}</option>
             {% endfor %}
         </select>
 
@@ -61,4 +67,10 @@
 
         <button type="submit">{{ card ? 'Modifier' : 'Enregistrer' }}</button>
     </form>
+{% endblock %}
+
+{% block scripts %}
+    {% if not card %}
+        <script src="public/js/scryfall-import.js"></script>
+    {% endif %}
 {% endblock %}

@@ -21,7 +21,10 @@ class RouteAddExtension extends Route
 
     public function get(array $params = []): void
     {
-        $this->controller->displayAddExtension();
+        // Le site de l'import peut proposer le formulaire déjà rempli (?name=...&code=...)
+        $name = isset($params['name']) && is_string($params['name']) ? $params['name'] : '';
+        $code = isset($params['code']) && is_string($params['code']) ? $params['code'] : '';
+        $this->controller->displayAddExtension(null, $name, $code);
     }
 
     public function post(array $params = []): void

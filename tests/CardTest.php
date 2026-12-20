@@ -35,7 +35,7 @@ final class CardTest extends TestCase
     {
         $cards = $this->cardService->getAll();
 
-        $this->assertCount(2, $cards);
+        $this->assertCount(5, $cards);
         $this->assertContainsOnlyInstancesOf(Card::class, $cards);
     }
 
@@ -48,6 +48,15 @@ final class CardTest extends TestCase
         $this->assertSame(2, $card->getPower());
         $this->assertSame(3, $card->getToughness());
         $this->assertSame('spm', $card->getExtension()->getCode());
+    }
+
+    public function testGetBonusCard(): void
+    {
+        $card = $this->cardService->getByID('51159ca4-7727-415b-8f09-e8515f832f3e');
+
+        $this->assertSame('Black Lotus', $card->getName());
+        $this->assertSame('Bonus', $card->getRarity());
+        $this->assertSame('vma', $card->getExtension()->getCode());
     }
 
     public function testGetNonExistentID(): void

@@ -5,6 +5,7 @@
 // =========================================================
 import * as THREE from 'three';
 import { W, H, T, C, SPINE_X } from './models.js';
+import { statsCanvas } from './stats.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (t) => t * t * (3 - 2 * t);
@@ -87,12 +88,14 @@ function placeholderFront(data) {
     return t;
 }
 
+// Une image n'est téléchargée que quand on appelle start() : le classeur ne charge que les pages proches de celle qu'on lit.
 const textures = new Map();
-function loadTexture(url, fallback, onDone) {
+function textureEntry(url, fallback, onDone) {
     if (textures.has(url)) { return textures.get(url); }
     const t = new THREE.Texture();
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    textures.set(url, t);
+    const entry = { texture: t, started: false, start() { if (!entry.started) { entry.started = true; tryLoad(url, !/^https?:/i.test(url)); } } };
+    textures.set(url, entry);
     const tryLoad = (src, last) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -103,8 +106,12 @@ function loadTexture(url, fallback, onDone) {
         };
         img.src = src;
     };
-    tryLoad(url, !/^https?:/i.test(url));
-    return t;
+    return entry;
+}
+function loadTexture(url, fallback, onDone) {
+    const entry = textureEntry(url, fallback, onDone);
+    entry.start();
+    return entry.texture;
 }
 
 export function createReader(M, binder, cover) {
@@ -114,14 +121,9 @@ export function createReader(M, binder, cover) {
     if (oldBlock) { oldBlock.visible = false; }
 
     // ----- Lecture des données (liste des cartes dans la page) -----
-    const items = Array.from(document.querySelectorAll('#card-list .card-item'));
+    const allItems = Array.from(document.querySelectorAll('#card-list .card-item'));
     const backEl = document.querySelector('.zoom-back');
     const backUrl = (backEl && backEl.getAttribute('src')) || 'public/img/card-back.png';
-    // 9 cartes par page, 2 pages (recto / verso) par feuille ; au moins une feuille
-    const pageList = [];
-    for (let i = 0; i < Math.max(items.length, 1); i += 9) { pageList.push(items.slice(i, i + 9)); }
-    const leafData = [];
-    for (let i = 0; i < pageList.length; i += 2) { leafData.push([pageList[i] || [], pageList[i + 1] || []]); }
     const backTexture = loadTexture(backUrl, fallbackBack);
 
     // ----- Blocs de pages (tranche) -----
@@ -134,6 +136,15 @@ export function createReader(M, binder, cover) {
     const LEFT_SHIFT = 0.07;                             // petit jeu au centre, comme entre deux pages d'un livre
     const right = mkBlock(HX + PAGE_W / 2 + 0.002);
     const left = mkBlock(HX - LEFT_SHIFT - PAGE_W / 2 - 0.002);
+
+    // ----- Statistiques gravées sur la dernière page (le cuir de la couverture arrière) -----
+    const statsTexture = new THREE.CanvasTexture(statsCanvas(allItems, 800, Math.round(800 * PAGE_H / PAGE_W)));
+    statsTexture.colorSpace = THREE.SRGBColorSpace; statsTexture.anisotropy = 8;
+    const statsPanel = new THREE.Mesh(new THREE.PlaneGeometry(PAGE_W, PAGE_H).rotateX(-Math.PI / 2),
+        new THREE.MeshStandardMaterial({ map: statsTexture, transparent: true, roughness: 0.8 }));
+    statsPanel.position.set(HX + PAGE_W / 2, Y_BASE + 0.006, 0);
+    statsPanel.visible = false; statsPanel.raycast = () => {};
+    group.add(statsPanel);
 
     // ----- Feuilles souples -----
     const SEG = 16;                                       // la feuille est découpée en 16 bandes qui se plient
@@ -149,6 +160,7 @@ export function createReader(M, binder, cover) {
     const leaves = [];
     const cards = [];
     let pageNumber = 0;
+    let n = 1;                                            // nombre de feuilles (change quand on filtre les cartes)
 
     // Chaque objet d'une feuille : position sur la page (xf le long de la page, h hauteur, z) ; back = verso
     function addPageObject(leaf, obj, xf, h, z, back) {
@@ -166,7 +178,9 @@ export function createReader(M, binder, cover) {
         pockets.forEach((el, i) => {                                 // une poche vide reste vide : rien derrière la carte
             const x = cavityX(i % 3), z = cavityZ(Math.floor(i / 3));
             const data = el.dataset;
-            const map = loadTexture(data.img, () => placeholderFront(data));
+            const entry = textureEntry(data.img, () => placeholderFront(data));
+            leaf.userData.loaders.push(entry.start);                   // l'image ne sera téléchargée que quand la feuille sera proche
+            const map = entry.texture;
             const front = new THREE.Mesh(cardGeo, [darkMat, darkMat, new THREE.MeshStandardMaterial({ map, roughness: 0.45 }), darkMat, darkMat, darkMat]);
             front.castShadow = true;
             front.userData = { kind: 'card', pocket: el, xf: x, baseH: 0.022, baseZ: z, lift: 0, slide: 0, slideTarget: 0 };
@@ -183,28 +197,83 @@ export function createReader(M, binder, cover) {
         return corner;
     }
 
-    // Le dos de nos cartes : vu depuis l'autre face de la feuille (seulement si cette poche-là est vide)
+    // Carte à deux faces (images Scryfall) : son dos est son autre face. L'adresse ne change que par "front" / "back".
+    function otherSide(url) {
+        if (url.indexOf('/front/') !== -1) { return url.replace('/front/', '/back/'); }
+        if (url.indexOf('/back/') !== -1) { return url.replace('/back/', '/front/'); }
+        return '';
+    }
+    // Charge l'autre face (une seule fois par adresse) puis la donne aux matériaux qui l'attendent.
+    // Si l'image n'existe pas (carte normale), les matériaux gardent le dos habituel.
+    const faceTextures = new Map();
+    function useOtherFace(material, url) {
+        const other = otherSide(url);
+        if (other === '') { return; }
+        let entry = faceTextures.get(other);
+        if (!entry) {
+            entry = { texture: null, failed: false, waiting: [] };
+            faceTextures.set(other, entry);
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const t = new THREE.Texture(img);
+                t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+                entry.texture = t;
+                entry.waiting.forEach((m) => { m.map = t; m.needsUpdate = true; });
+                entry.waiting = [];
+            };
+            img.onerror = () => { entry.failed = true; entry.waiting = []; };
+            img.src = other;
+        }
+        if (entry.texture) { material.map = entry.texture; material.needsUpdate = true; }
+        else if (!entry.failed) { entry.waiting.push(material); }
+    }
+
+    // Le dos de nos cartes : vu depuis l'autre face de la feuille, à travers la poche de l'autre côté.
+    // Il est toujours là, même si cette poche-là contient une carte : on le voit quand on soulève cette carte.
     function addBacks(leaf, pockets, otherPockets, otherIsBack) {
         pockets.forEach((el, i) => {
             const c = i % 3, r = Math.floor(i / 3);
-            if (r * 3 + (2 - c) < otherPockets.length) { return; }
-            const m = new THREE.Mesh(cardGeo, [darkMat, darkMat, new THREE.MeshStandardMaterial({ map: backTexture, roughness: 0.5 }), darkMat, darkMat, darkMat]);
+            const material = new THREE.MeshStandardMaterial({ map: backTexture, roughness: 0.5 });
+            const url = el.dataset.img || '';
+            leaf.userData.loaders.push(() => useOtherFace(material, url));
+            const m = new THREE.Mesh(cardGeo, [darkMat, darkMat, material, darkMat, darkMat, darkMat]);
             addPageObject(leaf, m, PAGE_W - cavityX(c), 0.01, cavityZ(r), otherIsBack);
         });
     }
 
-    leafData.forEach(([front, back]) => {
-        const leaf = new THREE.Group();
-        leaf.position.x = HX;
-        leaf.userData = { objs: [], planes: [] };
-        const cf = buildFace(leaf, front, ++pageNumber, false);
-        const cb = buildFace(leaf, back, ++pageNumber, true);
-        addBacks(leaf, front, back, true);               // verso : dos des cartes du recto
-        addBacks(leaf, back, front, false);              // recto : dos des cartes du verso
-        leaf.userData.cornerFront = cf; leaf.userData.cornerBack = cb;
-        group.add(leaf); leaves.push(leaf);
-    });
-    const n = leaves.length;
+    // Construit les feuilles pour une liste de cartes (toutes, ou celles de la recherche)
+    function build(items) {
+        // 9 cartes par page, 2 pages (recto / verso) par feuille ; au moins une feuille
+        const pageList = [];
+        for (let i = 0; i < Math.max(items.length, 1); i += 9) { pageList.push(items.slice(i, i + 9)); }
+        const leafData = [];
+        for (let i = 0; i < pageList.length; i += 2) { leafData.push([pageList[i] || [], pageList[i + 1] || []]); }
+        pageNumber = 0;
+        leafData.forEach(([front, back]) => {
+            const leaf = new THREE.Group();
+            leaf.position.x = HX;
+            leaf.userData = { objs: [], planes: [], loaders: [], loaded: false };
+            const cf = buildFace(leaf, front, ++pageNumber, false);
+            const cb = buildFace(leaf, back, ++pageNumber, true);
+            addBacks(leaf, front, back, true);               // verso : dos des cartes du recto
+            addBacks(leaf, back, front, false);              // recto : dos des cartes du verso
+            leaf.userData.cornerFront = cf; leaf.userData.cornerBack = cb;
+            group.add(leaf); leaves.push(leaf);
+        });
+        n = leaves.length;
+    }
+
+    // Retire les feuilles actuelles (les images des cartes restent en mémoire : elles servent encore)
+    function clearLeaves() {
+        leaves.forEach((leaf) => {
+            group.remove(leaf);
+            leaf.userData.planes.forEach((plane) => { plane.geometry.dispose(); plane.material.map.dispose(); plane.material.dispose(); });
+        });
+        leaves.length = 0;
+        cards.length = 0;
+    }
+    build(allItems);
 
     // ----- Plier la feuille -----
     // La feuille est souple : son bord libre est en retard sur la charnière (comme du papier qu'on tourne).
@@ -254,12 +323,21 @@ export function createReader(M, binder, cover) {
     // ----- Animation -----
     const state = { ft: 0, turned: 0, anim: null, open: 0, hover: null };
 
+    // Charge les images des feuilles proches de la page lue (les 4 pages suivantes, et la feuille juste tournée) et de celles qui bougent
+    function loadLeaf(leaf) {
+        if (!leaf || leaf.userData.loaded) { return; }
+        leaf.userData.loaded = true;
+        leaf.userData.loaders.forEach((load) => load());
+    }
+
     function layout() {
+        for (let i = state.turned - 1; i <= state.turned + 1; i++) { loadLeaf(leaves[i]); }
         const f = state.ft, frac = f / n;
         const hr = Math.max(0.0001, TB * (1 - frac)), hl = Math.max(0.0001, TB * frac);
         right.scale.y = hr; right.position.y = Y_BASE + hr / 2; right.visible = hr > 0.015;
         left.scale.y = hl; left.position.y = Y_BASE + hl / 2; left.visible = hl > 0.015;
         const yR = Y_BASE + hr, yL = Y_BASE + hl;
+        statsPanel.visible = state.open > 0.02 && f > n - 0.02;            // seulement quand toutes les feuilles sont tournées
         const topRight = Math.floor(f + 1e-6), topLeft = Math.ceil(f - 1e-6) - 1;
         leaves.forEach((leaf, i) => {
             const p = clamp(f - i, 0, 1);
@@ -269,7 +347,7 @@ export function createReader(M, binder, cover) {
             else { leaf.position.y = yR + (yL - yR) * p + Math.sin(p * Math.PI) * 0.12; }
             leaf.position.x = HX - LEFT_SHIFT * ease(p);
             leaf.visible = show;
-            if (show) { flexLeaf(leaf, p); }
+            if (show) { loadLeaf(leaf); flexLeaf(leaf, p); }
             leaf.userData.cornerFront.visible = p <= 0 && !state.anim;
             leaf.userData.cornerBack.visible = p >= 1 && !state.anim;
         });
@@ -342,9 +420,67 @@ export function createReader(M, binder, cover) {
         return { left: (l + r) / 2 - ww / 2, top: t, width: ww, height: hh };
     }
 
+    // ----- Recherche par nom -----
+    // On ignore les majuscules et les accents ; tous les mots tapés doivent se trouver dans le nom.
+    const plain = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // ----- Tri -----
+    // 'added' garde l'ordre de la liste ; les autres ordres départagent les égalités par le nom
+    const RARITY_RANK = { Common: 0, Uncommon: 1, Rare: 2, Mythic: 3, Special: 4, Bonus: 5 };
+    const byName = (a, b) => (a.dataset.name || '').localeCompare(b.dataset.name || '', undefined, { sensitivity: 'base' });
+    // Valeur de mana : les nombres comptent pour eux-mêmes, chaque symbole de couleur pour 1, X pour 0
+    function manaValue(cost) {
+        let total = 0;
+        (cost || '').replace(/\{([^}]*)\}/g, (all, symbol) => { total += /^\d+$/.test(symbol) ? Number(symbol) : (symbol.toUpperCase() === 'X' ? 0 : 1); return all; });
+        return total;
+    }
+    // Couleur : blanc, bleu, noir, rouge, vert, puis les paires dans l'ordre habituel (alliées puis ennemies),
+    // puis les cartes à 3 couleurs ou plus regroupées par combinaison, puis les incolores
+    const PAIR_ORDER = ['WU', 'UB', 'BR', 'RG', 'GW', 'WB', 'UR', 'BG', 'RW', 'UG'];
+    const pairMask = (pair) => [...pair].reduce((m, c) => m | (1 << 'WUBRG'.indexOf(c)), 0);
+    const PAIR_RANK = new Map(PAIR_ORDER.map((pair, i) => [pairMask(pair), 10 + i]));
+    function colorRank(cost) {
+        let mask = 0, count = 0;
+        (cost || '').replace(/\{([^}]*)\}/g, (all, symbol) => {
+            symbol.toUpperCase().split('/').forEach((part) => {
+                const i = part === '' ? -1 : 'WUBRG'.indexOf(part);
+                if (i >= 0 && !(mask & (1 << i))) { mask |= 1 << i; count++; }
+            });
+            return all;
+        });
+        if (count === 0) { return 9999; }
+        if (count === 1) { return Math.log2(mask); }
+        if (count === 2) { return PAIR_RANK.get(mask); }
+        return count * 100 + mask;
+    }
+    const SORTERS = {
+        name: byName,
+        color: (a, b) => colorRank(a.dataset.cost) - colorRank(b.dataset.cost) || byName(a, b),
+        rarity: (a, b) => (RARITY_RANK[a.dataset.rarity] ?? 9) - (RARITY_RANK[b.dataset.rarity] ?? 9) || byName(a, b),
+        extension: (a, b) => (a.dataset.extension || '').localeCompare(b.dataset.extension || '', undefined, { sensitivity: 'base' }) || byName(a, b),
+        cost: (a, b) => manaValue(a.dataset.cost) - manaValue(b.dataset.cost) || byName(a, b)
+    };
+    let filterText = '', sortKey = 'added';
+
+    // Reconstruit les pages avec les cartes qui correspondent à la recherche, dans l'ordre choisi
+    function rebuild() {
+        const words = plain(filterText).split(/\s+/).filter(Boolean);
+        let list = words.length === 0 ? allItems.slice() : allItems.filter((el) => {
+            const name = plain(el.dataset.name || '');
+            return words.every((word) => name.includes(word));
+        });
+        if (SORTERS[sortKey]) { list.sort(SORTERS[sortKey]); }
+        clearLeaves();
+        build(list);
+        state.anim = null; state.ft = 0; state.turned = 0; state.hover = null;     // on repart de la première page
+        layout();
+        return list.length;
+    }
+    function setFilter(text) { filterText = text; return rebuild(); }
+    function setSort(key) { sortKey = key; return rebuild(); }
+
     layout();
     return {
-        group, leaves, state, n, update, turn, turnTo, pickables, screenRect, layout,
+        group, leaves, state, update, setFilter, setSort, turn, turnTo, pickables, screenRect, layout,
         setOpen(o) { state.open = o; },
         setHover(card) { state.hover = card; },
         slide(card, to) { card.userData.slideTarget = to; },

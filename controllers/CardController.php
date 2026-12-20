@@ -110,13 +110,16 @@ class CardController
 
     /**
      * Affiche le formulaire d'ajout d'une extension.
-     * Le message sert à afficher une erreur au-dessus du formulaire.
+     * Le message sert à afficher une erreur au-dessus du formulaire ;
+     * le nom et le code (facultatifs) pré-remplissent les champs.
      */
-    public function displayAddExtension(?string $message = null): void
+    public function displayAddExtension(?string $message = null, string $name = '', string $code = ''): void
     {
         echo $this->templates->render('add-extension.twig', [
             'title' => 'Ajouter une extension',
             'message' => $message,
+            'name' => $name,
+            'code' => $code,
         ]);
     }
 
