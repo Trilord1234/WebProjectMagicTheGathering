@@ -504,26 +504,6 @@ main#contenu h1 {
     color: var(--paper);
 }
 
-#construction-scene {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    border: 1px solid var(--gold);
-    border-radius: 8px;
-    background: #120b07;
-}
-
-.construction {
-    max-width: 1100px;
-    margin: 0 auto;
-    text-align: center;
-}
-
-.construction-text {
-    margin: 0 0 1.2rem;
-    color: var(--paper);
-}
-
 .construction-stage {
     position: relative;
 }

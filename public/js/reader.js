@@ -183,12 +183,46 @@ export function createReader(M, binder, cover) {
         return corner;
     }
 
-    // Le dos de nos cartes : vu depuis l'autre face de la feuille (seulement si cette poche-là est vide)
+    // Carte à deux faces (images Scryfall) : son dos est son autre face. L'adresse ne change que par "front" / "back".
+    function otherSide(url) {
+        if (url.indexOf('/front/') !== -1) { return url.replace('/front/', '/back/'); }
+        if (url.indexOf('/back/') !== -1) { return url.replace('/back/', '/front/'); }
+        return '';
+    }
+    // Charge l'autre face (une seule fois par adresse) puis la donne aux matériaux qui l'attendent.
+    // Si l'image n'existe pas (carte normale), les matériaux gardent le dos habituel.
+    const faceTextures = new Map();
+    function useOtherFace(material, url) {
+        const other = otherSide(url);
+        if (other === '') { return; }
+        let entry = faceTextures.get(other);
+        if (!entry) {
+            entry = { texture: null, failed: false, waiting: [] };
+            faceTextures.set(other, entry);
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const t = new THREE.Texture(img);
+                t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+                entry.texture = t;
+                entry.waiting.forEach((m) => { m.map = t; m.needsUpdate = true; });
+                entry.waiting = [];
+            };
+            img.onerror = () => { entry.failed = true; entry.waiting = []; };
+            img.src = other;
+        }
+        if (entry.texture) { material.map = entry.texture; material.needsUpdate = true; }
+        else if (!entry.failed) { entry.waiting.push(material); }
+    }
+
+    // Le dos de nos cartes : vu depuis l'autre face de la feuille, à travers la poche de l'autre côté.
+    // Il est toujours là, même si cette poche-là contient une carte : on le voit quand on soulève cette carte.
     function addBacks(leaf, pockets, otherPockets, otherIsBack) {
         pockets.forEach((el, i) => {
             const c = i % 3, r = Math.floor(i / 3);
-            if (r * 3 + (2 - c) < otherPockets.length) { return; }
-            const m = new THREE.Mesh(cardGeo, [darkMat, darkMat, new THREE.MeshStandardMaterial({ map: backTexture, roughness: 0.5 }), darkMat, darkMat, darkMat]);
+            const material = new THREE.MeshStandardMaterial({ map: backTexture, roughness: 0.5 });
+            useOtherFace(material, el.dataset.img || '');
+            const m = new THREE.Mesh(cardGeo, [darkMat, darkMat, material, darkMat, darkMat, darkMat]);
             addPageObject(leaf, m, PAGE_W - cavityX(c), 0.01, cavityZ(r), otherIsBack);
         });
     }
