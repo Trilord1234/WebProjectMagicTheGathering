@@ -373,8 +373,8 @@ const slotTable = new THREE.Vector3(-0.2, T / 2, 0.05);              // posé un
 const readPos = new THREE.Vector3(-SPINE_X, T / 2, -0.3);          // l'ouvrage ouvert est centré sur l'écran
 const camStart = new THREE.Vector3(0.6, 3.4, 11.5), camPlay = new THREE.Vector3(0, 5.9, 7.2);
 const camLook = new THREE.Vector3(0, 0.3, 0);
-const camRead = new THREE.Vector3(0, 6.4, 2.0);
-const lookRead = new THREE.Vector3(0, 0, 0.15);
+const camRead = new THREE.Vector3(0, 5.6, 1.48);          // l'ouvrage ouvert est centré sur l'écran et remplit mieux la fenêtre
+const lookRead = new THREE.Vector3(0, 0, -0.37);
 
 // ---------- Déroulement ----------
 const INTRO = 5.2;
