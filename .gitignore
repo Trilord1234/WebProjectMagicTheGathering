@@ -1,1 +1,5 @@
 /vendor/
+config/dev.ini
+config/tests.ini
+/logs/*
+!/logs/.gitkeep

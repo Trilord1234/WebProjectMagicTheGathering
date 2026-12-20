@@ -1,0 +1,4 @@
+Police "Mana" (symboles de Magic) par Andrew Gioia - https://mana.andrewgioia.com
+Police : licence SIL OFL 1.1 (http://scripts.sil.org/OFL)
+Fichier CSS (mana.css) : licence MIT
+Les symboles de mana sont la propriete de Wizards of the Coast.

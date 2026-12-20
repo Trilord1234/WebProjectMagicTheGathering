@@ -1,0 +1,574 @@
+/* =========================================================
+   Classeur de cartes : page, carte agrandie, scène 3D
+   ========================================================= */
+
+:root {
+    --gold: #d6ae3c;
+    --gold-light: #f1d98a;
+    --paper: #efe5cf;
+    --leather-dark: #3a2417;
+    --ink: #2b1d14;
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background:
+        var(--grain),
+        radial-gradient(ellipse at 50% 30%, #4a3326 0%, #231812 55%, #120c08 100%) fixed;
+}
+
+main#contenu {
+    padding: 28px 16px 40px;
+}
+
+/* Liste simple des cartes (affichée seulement si la 3D est indisponible) */
+.card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.card-item {
+    cursor: pointer;
+}
+
+.card-item img {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+}
+
+.card-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #e6cf94;
+    font-style: italic;
+}
+
+html.has-scene .card-list { display: none; }
+
+/* =========================================================
+   Carte agrandie
+   ========================================================= */
+
+.zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.zoom[hidden] {
+    display: none;
+}
+
+.zoom-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 6, 4, 0.93);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.zoom.open .zoom-backdrop {
+    opacity: 1;
+}
+
+.zoom-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    max-width: 900px;
+    max-height: 100%;
+}
+
+.zoom-card {
+    flex: none;
+    height: min(78vh, 560px);
+    aspect-ratio: 63 / 88;
+    perspective: 1400px;
+    will-change: transform;
+}
+
+.zoom-flip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.5, 0.05, 0.3, 1);
+    cursor: pointer;
+}
+
+.zoom-flip.flipped {
+    transform: rotateY(180deg);
+}
+
+.zoom-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.zoom-back {
+    transform: rotateY(180deg);
+}
+
+.zoom-info {
+    width: 320px;
+    color: var(--paper);
+    opacity: 0;
+    transition: opacity 0.3s ease 0.15s;
+}
+
+.zoom.open .zoom-info {
+    opacity: 1;
+}
+
+.zoom-info p {
+    margin: 0 0 12px;
+    line-height: 1.45;
+}
+
+.zoom-info h2 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    color: var(--gold-light);
+}
+
+.zoom-cost {
+    letter-spacing: 0.05em;
+    color: var(--gold);
+}
+
+.zoom-types {
+    font-style: italic;
+}
+
+.zoom-textbox {
+    white-space: pre-line;
+}
+
+.zoom-flavor {
+    font-style: italic;
+    color: #cdbf9f;
+}
+
+.zoom-meta {
+    font-size: 0.85rem;
+    color: #b3a584;
+}
+
+.zoom-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover {
+    background: var(--gold);
+    color: var(--leather-dark);
+}
+
+.icon-btn.danger {
+    border-color: #c0564a;
+    color: #e8998f;
+}
+
+.icon-btn.danger:hover {
+    background: #c0564a;
+    color: #fff;
+}
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 800px) {
+    .zoom-content {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .zoom-card {
+        height: min(50vh, 420px);
+    }
+
+    .zoom-info {
+        width: 100%;
+        max-width: 420px;
+    }
+}
+
+
+/* =========================================================
+   Scène 3D (table de taverne) : s'affiche avant le classeur
+   ========================================================= */
+#scene {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    background: #0b0705;
+    transition: opacity 0.9s ease;
+}
+
+html:not(.has-scene) #scene { display: none; }
+
+/* Avec la scène 3D, le classeur en pages vit dans la 3D : on cache la version HTML */
+
+#scene-close {
+    position: fixed;
+    top: 70px;
+    left: 18px;
+    z-index: 52;
+    padding: 9px 16px;
+    border: 1px solid rgba(230, 207, 148, 0.5);
+    border-radius: 6px;
+    background: rgba(20, 12, 8, 0.7);
+    color: #e6cf94;
+    font: inherit;
+    font-style: italic;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease, background 0.2s ease;
+}
+
+#scene-close.show { opacity: 1; pointer-events: auto; }
+#scene-close:hover { background: rgba(60, 36, 20, 0.85); }
+html:not(.has-scene) #scene-close { display: none; }
+
+#scene-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.7) 100%);
+    transition: opacity 0.9s ease;
+}
+
+html:not(.has-scene) #scene-vignette { display: none; }
+
+/* =========================================================
+   Menu
+   ========================================================= */
+
+header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    background: rgba(20, 12, 8, 0.82);
+    border-bottom: 1px solid rgba(214, 174, 60, 0.35);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 16px;
+}
+
+nav a {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: #efe5cf;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: rgba(214, 174, 60, 0.2);
+    color: #f1d98a;
+}
+
+/* Titres des pages simples */
+main#contenu {
+    padding-top: 84px;
+}
+
+main#contenu h1 {
+    text-align: center;
+    color: #f1d98a;
+}
+
+.card-id {
+    text-align: center;
+    color: #efe5cf;
+}
+
+/* Message de confirmation : s'affiche en haut puis disparaît tout seul */
+.flash {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    z-index: 70;
+    margin: 0;
+    padding: 10px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: rgba(20, 12, 8, 0.92);
+    color: #f1d98a;
+    transform: translateX(-50%);
+    animation: flash-out 4.5s ease forwards;
+}
+
+@keyframes flash-out {
+    0%, 80% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* Formulaire d'ajout / modification de carte */
+.card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 520px;
+    margin: 24px auto;
+    padding: 24px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: rgba(20, 12, 8, 0.82);
+    color: #efe5cf;
+}
+
+.card-form input,
+.card-form select,
+.card-form textarea {
+    padding: 8px;
+    border: 1px solid #6b5a3a;
+    border-radius: 6px;
+    background: #1c130d;
+    color: #efe5cf;
+    font: inherit;
+}
+
+.card-form button {
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    background: #3a2a14;
+    color: #f1d98a;
+    font: inherit;
+    cursor: pointer;
+}
+
+.card-form button:hover {
+    background: #4d381b;
+}
+
+.form-help {
+    margin: 4px 0 0;
+    font-size: 0.9em;
+    color: #cdbf9f;
+}
+
+.form-help a {
+    color: #f1d98a;
+}
+
+.error-message {
+    text-align: center;
+    color: #efe5cf;
+}
+
+.error-message a {
+    color: #f1d98a;
+}
+
+/* Message d'erreur au-dessus d'un formulaire */
+.form-error {
+    max-width: 520px;
+    margin: 16px auto 0;
+    padding: 10px 16px;
+    border: 1px solid #b5493a;
+    border-radius: 8px;
+    background: rgba(90, 20, 15, 0.85);
+    color: #ffd9d2;
+    text-align: center;
+}
+
+/* Couleurs et titre des messages */
+.flash strong {
+    display: block;
+    margin-bottom: 2px;
+    text-align: center;
+}
+
+.flash-success {
+    border-color: #6fae6a;
+    color: #d6f2d2;
+}
+
+.flash-error {
+    border-color: #b5493a;
+    color: #ffd9d2;
+}
+
+.flash-info {
+    border-color: #5b8fc7;
+    color: #d5e6f7;
+}
+
+/* Page des logs */
+.log-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.log-months a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    color: var(--gold-light);
+    text-decoration: none;
+}
+
+.log-months a.active {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+.log-lines {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.log-line {
+    margin: 0;
+    padding: 0.15rem 0;
+    font-family: Consolas, monospace;
+    font-size: 0.9rem;
+    color: var(--paper);
+    white-space: nowrap;
+}
+
+.log-failure {
+    color: #ff8a80;
+}
+
+.log-empty {
+    color: var(--paper);
+}
+
+.construction {
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.construction-text {
+    margin: 0 0 1.2rem;
+    color: var(--paper);
+}
+
+.construction-stage {
+    position: relative;
+}
+
+#construction-scene {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    background: #120b07;
+}
+
+/* écran noir entre deux boucles */
+#construction-fade {
+    position: absolute;
+    inset: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #000;
+    opacity: 1;
+    pointer-events: none;
+}
+
+#construction-fade-text {
+    max-width: 80%;
+    margin: 0;
+    color: #f4f1ea;
+    font-family: Georgia, serif;
+    font-size: clamp(1rem, 2.4vw, 1.7rem);
+    font-style: italic;
+    opacity: 0;
+}
+
+.icon-btn .ms {
+    font-size: 1.3rem;
+}
+
+.icon-btn[aria-pressed="true"] {
+    background: var(--gold);
+}
+
+.zoom-info .ms-cost {
+    margin: 0 1px;
+}
+
+.icon-btn.oval {
+    width: auto;
+    padding: 0 12px;
+    gap: 2px;
+    margin-top: 12px;
+    border-radius: 23px;
+}
+
+.icon-btn.oval .ms {
+    font-size: 1rem;
+}
+
+/* Champ de recherche : il reçoit la frappe mais reste invisible, le texte est gravé sur la couverture en 3D */
+.binder-search-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 200px;
+    opacity: 0;
+}

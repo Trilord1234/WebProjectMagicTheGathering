@@ -1,0 +1,10 @@
+Doom sur la console du classeur
+===============================
+Moteur : doom-ts (https://github.com/reinbert/doom-ts), un portage en TypeScript du code source
+         de Doom publié par id Software en 1997 (https://github.com/id-Software/DOOM). Licence GPL-3.0
+         (voir LICENSE-doom-ts-GPL3.txt).
+Jeu    : doom1.wad = DOOM shareware (premier épisode, version 1.9), que id Software autorise à copier librement.
+doom.js est le moteur compilé en un seul fichier (avec three.js, dexie, lil-gui, stats.js, smplr).
+Les touches : flèches = bouger, Ctrl = tirer, Espace = ouvrir, Maj = courir, Échap = menu de Doom.
+La musique est coupée (music_volume 0 dans default.cfg) : elle demande des fichiers de sons hébergés ailleurs.
+DOOM est une marque de id Software / ZeniMax Media.

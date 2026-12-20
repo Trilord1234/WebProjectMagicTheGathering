@@ -3,8 +3,99 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block maincontent %}
-    <h1>Collection of {{ username }}</h1>
-    <pre>
-        {{ dump(username) }}
-    </pre>
+    {# Message de confirmation (par exemple après une suppression) #}
+    {% if message %}
+        <div class="flash flash-{{ message.color }}" role="status">
+            <strong>{{ message.title }}</strong>
+            <span>{{ message.message }}</span>
+        </div>
+    {% endif %}
+    {# Image du dos des cartes : à placer dans public/img/ #}
+    {% set cardBack = 'public/img/card-back.png' %}
+
+    {# Liste des cartes : lue par la scène 3D (reader.js) pour remplir le classeur.
+       Si la 3D n'est pas disponible, cette liste s'affiche simplement à l'écran. #}
+    <ul class="card-list" id="card-list">
+        {% for card in cards %}
+            <li class="card-item" tabindex="0" role="button"
+                data-id="{{ card.id }}"
+                data-name="{{ card.name }}"
+                data-cost="{{ card.cost }}"
+                data-types="{{ card.types }}"
+                data-textbox="{{ card.textbox }}"
+                data-flavor="{{ card.flavortext }}"
+                data-rarity="{{ card.rarity }}"
+                data-extension="{{ card.extension.name }}"
+                data-illustrator="{{ card.illustrator }}"
+                data-power="{{ card.power }}"
+                data-toughness="{{ card.toughness }}"
+                data-img="{{ card.urlImg }}"
+                aria-label="Voir la carte {{ card.name }}">
+                <img src="{{ card.urlImg }}" alt="{{ card.name }}" loading="lazy">
+            </li>
+        {% else %}
+            <li class="card-empty">Aucune carte dans la collection.</li>
+        {% endfor %}
+    </ul>
+
+    {# Carte agrandie (remplie par binder.js) #}
+    <div class="zoom" id="zoom" hidden>
+        <div class="zoom-backdrop" data-close></div>
+        <div class="zoom-content">
+            <div class="zoom-card" id="zoom-card">
+                <div class="zoom-flip" id="zoom-flip">
+                    <img class="zoom-face zoom-front" id="zoom-img" alt="">
+                    <img class="zoom-face zoom-back" src="{{ cardBack }}" alt="Dos de la carte" onerror="this.hidden = true">
+                </div>
+            </div>
+            <div class="zoom-info">
+                <h2 id="zoom-name"></h2>
+                <p class="zoom-cost" id="zoom-cost"></p>
+                <p class="zoom-types" id="zoom-types"></p>
+                <p class="zoom-textbox" id="zoom-textbox"></p>
+                <p class="zoom-flavor" id="zoom-flavor"></p>
+                <p class="zoom-meta" id="zoom-meta"></p>
+                <div class="zoom-actions">
+                    <button type="button" class="icon-btn" id="zoom-turn" title="Retourner la carte" aria-label="Retourner la carte">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                    <a class="icon-btn" id="zoom-edit" href="#" title="Modifier la carte" aria-label="Modifier la carte">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    </a>
+                    <a class="icon-btn danger" id="zoom-delete" href="#" title="Supprimer la carte" aria-label="Supprimer la carte">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </a>
+                    <button type="button" class="icon-btn" data-close title="Remettre dans le classeur" aria-label="Fermer">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <button type="button" class="icon-btn oval" id="zoom-symbols" title="Afficher les symboles de mana" aria-label="Afficher les symboles de mana" aria-pressed="false">
+                    <i class="ms ms-w ms-cost ms-shadow" aria-hidden="true"></i>
+                    <i class="ms ms-u ms-cost ms-shadow" aria-hidden="true"></i>
+                    <i class="ms ms-b ms-cost ms-shadow" aria-hidden="true"></i>
+                    <i class="ms ms-r ms-cost ms-shadow" aria-hidden="true"></i>
+                    <i class="ms ms-g ms-cost ms-shadow" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="importmap">{ "imports": { "three": "./public/js/three.module.js" } }</script>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="scene-vignette" aria-hidden="true"></div>
+    <button type="button" id="scene-close">&larr; Ranger le classeur</button>
+    {# Recherche par nom : ce champ reçoit la frappe, scene.js dessine le texte sur la couverture du classeur #}
+    <input type="text" id="binder-search-input" class="binder-search-input" aria-label="Chercher une carte par nom" autocomplete="off">
+    <script src="public/js/binder.js"></script>
+    {# Scène 3D (table de taverne). Sans 3D, la simple liste de cartes reste affichée. #}
+    <script>
+        if (window.WebGLRenderingContext) {
+            document.documentElement.classList.add('has-scene');
+            import('./public/js/scene.js').catch(function () {
+                document.documentElement.classList.remove('has-scene');
+            });
+        }
+    </script>
 {% endblock %}

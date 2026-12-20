@@ -3,16 +3,24 @@
 <head>
     <meta charset="UTF-8"/>
     <link rel="stylesheet" href="public/css/main.css"/>
+    <link rel="stylesheet" href="public/css/mana.css"/>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
 </head>
 <body>
     <header>
-        <nav></nav>
+        <nav>
+            <a href="index.php">Classeur</a>
+            <a href="index.php?action=add-card">Ajouter une carte</a>
+            <a href="index.php?action=add-card-extension">Ajouter une extension</a>
+            <a href="index.php?action=logs">Logs</a>
+            <a href="index.php?action=login">Connexion</a>
+        </nav>
     </header>
     <main id="contenu">
         {% block maincontent %}{% endblock %}
     </main>
     <footer></footer>
+    {% block scripts %}{% endblock %}
 </body>
 </html>
