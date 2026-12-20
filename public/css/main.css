@@ -446,3 +446,49 @@ main#contenu h1 {
     border-color: #5b8fc7;
     color: #d5e6f7;
 }
+
+/* Page des logs */
+.log-months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.log-months a {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    color: var(--gold-light);
+    text-decoration: none;
+}
+
+.log-months a.active {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+.log-lines {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.log-line {
+    margin: 0;
+    padding: 0.15rem 0;
+    font-family: Consolas, monospace;
+    font-size: 0.9rem;
+    color: var(--paper);
+    white-space: nowrap;
+}
+
+.log-failure {
+    color: #ff8a80;
+}
+
+.log-empty {
+    color: var(--paper);
+}

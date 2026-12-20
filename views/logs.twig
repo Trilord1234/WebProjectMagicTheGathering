@@ -4,4 +4,27 @@
 
 {% block maincontent %}
     <h1>Logs</h1>
+
+    {% set monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
+
+    {% if availableLogs is empty %}
+        <p class="log-empty">Aucun log pour le moment.</p>
+    {% else %}
+        <nav class="log-months">
+            {% for log in availableLogs %}
+                {% set isSelected = log.month == selectedMonth and log.year == selectedYear %}
+                <a href="index.php?action=logs&month={{ log.month }}&year={{ log.year }}"{{ isSelected ? ' class="active"' }}>
+                    {{ monthNames[log.month - 1] }} {{ log.year }}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="log-lines">
+            {% for line in lines %}
+                <p class="log-line{{ 'FAILURE' in line ? ' log-failure' }}">{{ line }}</p>
+            {% else %}
+                <p class="log-empty">Ce fichier de log est vide.</p>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}
